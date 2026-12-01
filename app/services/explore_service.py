@@ -91,6 +91,20 @@ PREDICATE_LABELS = {
 
 GRAPH_PREDICATES = frozenset(PREDICATE_LABELS)
 
+GRAPH_CATEGORY_TYPES = (
+    (PDP.Kewajiban, "Kewajiban"),
+    (PDP.Sanksi, "Sanksi"),
+    (PDP.Hak, "Hak"),
+    (PDP.Larangan, "Larangan"),
+)
+
+GRAPH_CATEGORY_PREDICATES = (
+    (PDP.imposesObligation, "Kewajiban"),
+    (PDP.grantsRight, "Hak"),
+    (PDP.imposesProhibition, "Larangan"),
+    (PDP.sanctionedBy, "Sanksi"),
+)
+
 DETAIL_SKIP = frozenset(
     {
         RDF.type,
@@ -418,6 +432,49 @@ class ExploreService:
             ),
         )
 
+    def _direct_graph_category(self, subject: URIRef) -> str | None:
+        types = set(self.graph.objects(subject, RDF.type))
+        for category_type, category in GRAPH_CATEGORY_TYPES:
+            if category_type in types:
+                return category
+
+        for predicate, category in GRAPH_CATEGORY_PREDICATES:
+            if any(self.graph.objects(subject, predicate)):
+                return category
+
+        for _, obj in self.graph.predicate_objects(subject):
+            if not isinstance(obj, URIRef):
+                continue
+            object_types = set(self.graph.objects(obj, RDF.type))
+            for category_type, category in GRAPH_CATEGORY_TYPES:
+                if category_type in object_types:
+                    return category
+
+        return None
+
+    def _graph_category(self, subject: URIRef) -> str:
+        queue: deque[URIRef] = deque([subject])
+        visited: set[URIRef] = set()
+        while queue:
+            current = queue.popleft()
+            if current in visited:
+                continue
+            visited.add(current)
+            category = self._direct_graph_category(current)
+            if category is not None:
+                return category
+            parts = sorted(
+                (
+                    part
+                    for part in self.graph.objects(current, PDP.hasPart)
+                    if isinstance(part, URIRef)
+                ),
+                key=str,
+            )
+            queue.extend(parts)
+
+        return "Netral"
+
     def graph_view(self, identifier: str, depth: int) -> ExploreGraph | None:
         center = self._resolve(identifier)
         if center is None:
@@ -450,6 +507,7 @@ class ExploreService:
                 label=entities[node].label,
                 type=entities[node].type,
                 type_label=entities[node].type_label,
+                category=self._graph_category(node),
                 level=level,
             )
             for node, level in levels.items()

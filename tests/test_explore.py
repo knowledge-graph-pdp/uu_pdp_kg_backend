@@ -53,6 +53,8 @@ def test_graph_returns_actual_triples_without_mentions():
     assert payload["edges"]
     assert all(edge["predicate"].startswith("https://") for edge in payload["edges"])
     assert all(node["type"] != "Mention" for node in payload["nodes"])
+    center = next(node for node in payload["nodes"] if node["id"] == payload["center"])
+    assert center["category"] == "Kewajiban"
 
 
 def test_graph_rejects_depth_outside_supported_range():

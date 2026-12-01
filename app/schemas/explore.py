@@ -53,6 +53,7 @@ class ExploreGraphNode(BaseModel):
     label: str
     type: str
     type_label: str
+    category: Literal["Kewajiban", "Sanksi", "Hak", "Larangan", "Netral"]
     level: int = Field(ge=0)
 
 
