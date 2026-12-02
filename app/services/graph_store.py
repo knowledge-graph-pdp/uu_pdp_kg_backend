@@ -181,6 +181,9 @@ class GraphStore:
     def norms_of(self, provision: Provision) -> list[Norm]:
         return [self.norms[n] for n in provision.norm_ids]
 
+    def is_sanction(self, provision: Provision) -> bool:
+        return any(n.kind == "Sanksi" for n in self.norms_of(provision))
+
     def sanctions_for(self, provision: Provision) -> list[Provision]:
         found: list[str] = []
         for norm in self.norms_of(provision):

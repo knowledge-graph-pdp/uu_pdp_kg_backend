@@ -41,6 +41,8 @@ class Retriever:
             token: math.log(1 + (total - count + 0.5) / (count + 0.5))
             for token, count in frequency.items()
         }
+        self.informative_idf = sorted(self.idf.values())[len(self.idf) // 2]
+        self.doc_index = {ident: i for i, ident in enumerate(self.doc_ids)}
         self.term_counts = [Counter(tokens) for tokens in self.doc_tokens]
         self.has_deadline = [
             DEADLINE_IN_TEXT.search(store.provisions[i].summary.lower()) is not None
@@ -86,6 +88,29 @@ class Retriever:
 
     def is_out_of_scope(self, question: str) -> bool:
         return OUT_OF_SCOPE.search(question.lower()) is not None
+
+    def sanctioned_conduct(
+        self, question: str, results: list[tuple[Provision, float]]
+    ) -> Provision | None:
+        """Follow a retrieved sanction to the prohibition it penalises.
+
+        Picks the prohibition only when the question names it, i.e. shares an
+        informative token with it that the sanction text itself lacks.
+        """
+        query = {t for t in tokenize(question) if t in self.vocab}
+        informative = {t for t in query if self.idf[t] >= self.informative_idf}
+        for provision, _ in results:
+            if not self.store.is_sanction(provision):
+                continue
+            sanction_terms = self.term_counts[self.doc_index[provision.id]]
+            for target_id in provision.refers_to:
+                target = self.store.provisions[target_id]
+                if self.store.is_sanction(target) or target_id not in self.doc_index:
+                    continue
+                target_terms = self.term_counts[self.doc_index[target_id]]
+                if any(t in target_terms and t not in sanction_terms for t in informative):
+                    return target
+        return None
 
     def search(self, question: str, limit: int = 5) -> list[tuple[Provision, float]]:
         query = [t for t in tokenize(question) if t in self.vocab]
