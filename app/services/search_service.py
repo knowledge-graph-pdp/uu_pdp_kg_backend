@@ -97,6 +97,10 @@ class SearchService:
             ordered = sorted(allowed, key=self.store.sort_key)
             return [(provisions[i], None) for i in ordered]
 
+        # Topik di luar UU PDP (hak cipta, GDPR, UU ITE, ...) tidak dicocokkan sebagian
+        # lewat kata umum seperti "hak"; perilaku ini sama dengan penolakan di Ask.
+        if self.retriever.is_out_of_scope(query):
+            return []
         scores: dict[str, float] = {}
         explicit, _ = self.retriever.explicit(query)
         for provision in explicit:

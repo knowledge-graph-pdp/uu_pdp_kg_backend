@@ -61,6 +61,12 @@ def test_norm_word_matches_criminal_sanctions(client):
     assert {"Pasal_57_ayat_2", "Pasal_67_ayat_1"} <= ids
 
 
+@pytest.mark.parametrize("query", ["hak cipta lagu", "sanksi menurut GDPR", "UU ITE pencemaran nama baik"])
+def test_out_of_scope_topics_return_empty(client, query):
+    # Tanpa ini, kata "hak"/"sanksi" saja menarik belasan pasal yang tidak relevan.
+    assert search(client, q=query)["total"] == 0
+
+
 def test_unknown_keyword_returns_empty(client):
     data = search(client, q="zzzqqq")
     assert data["total"] == 0 and data["results"] == []
