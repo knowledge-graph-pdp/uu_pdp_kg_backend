@@ -257,9 +257,16 @@ class ExploreService:
             parent = self.store.provisions[provision.parent]
             if add(prov_node(self.ref(parent))):
                 link(parent.id, focus, "hasPart")
+        # Ayat lebih dulu agar norma bisa digantungkan ke ayat yang menetapkannya.
+        for part in provision.parts:
+            child = self.store.provisions[part]
+            if add(prov_node(self.ref(child))):
+                link(focus, child.id, "hasPart")
         for norm in norms:
             node_type = "sanksi" if norm.kind == "Sanksi" else "norm"
-            if add(ExploreNode(id=norm.id, label=norm.kind, type=node_type)):
+            source = self.store.provisions[norm.source_id]
+            label = norm.kind if norm.source_id == focus else f"{norm.kind} {self.store.short_label(source)}"
+            if add(ExploreNode(id=norm.id, label=label, type=node_type)):
                 link(norm.source_id if norm.source_id in nodes else focus, norm.id, "establishesNorm")
                 for actor in norm.actors:
                     actor_id = f"actor:{actor}"
@@ -280,10 +287,6 @@ class ExploreService:
         for ref in exception_for:
             if add(prov_node(ref)):
                 link(ref.id, focus, "hasException")
-        for part in provision.parts:
-            child = self.store.provisions[part]
-            if add(prov_node(self.ref(child))):
-                link(focus, child.id, "hasPart")
         unique: dict[tuple[str, str, str], ExploreEdge] = {(e.source, e.target, e.relation): e for e in edges}
         return ExploreGraph(nodes=list(nodes.values()), edges=list(unique.values()))
 
