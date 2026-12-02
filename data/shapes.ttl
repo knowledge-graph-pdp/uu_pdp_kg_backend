@@ -1,0 +1,162 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix pdp: <https://pdp-graph.example.org/ontology#> .
+@prefix ps: <https://pdp-graph.example.org/shapes#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Validasi konsistensi graf UU PDP (fitur bonus SHACL).
+# Jalankan: python scripts/validate_shacl.py  atau  GET /api/v1/validate
+
+ps:ProvisionShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Pasal, pdp:Ayat, pdp:Huruf ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "Setiap ketentuan wajib punya label." ;
+    ] ;
+    sh:property [
+        sh:path pdp:ringkasan ;
+        sh:maxCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:message "Ketentuan maksimal punya satu ringkasan berbahasa." ;
+    ] ;
+    sh:property [
+        sh:path pdp:hasPart ;
+        sh:or ( [ sh:class pdp:Ayat ] [ sh:class pdp:Huruf ] ) ;
+        sh:message "hasPart pada ketentuan harus menunjuk Ayat atau Huruf." ;
+    ] .
+
+ps:RefersToShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf pdp:refersTo ;
+    sh:property [
+        sh:path pdp:refersTo ;
+        sh:or ( [ sh:class pdp:Pasal ] [ sh:class pdp:Ayat ] [ sh:class pdp:Huruf ] ) ;
+        sh:message "refersTo harus menunjuk Pasal, Ayat, atau Huruf yang ada di graf." ;
+    ] .
+
+ps:ReferredByShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf pdp:referredBy ;
+    sh:property [
+        sh:path pdp:referredBy ;
+        sh:or ( [ sh:class pdp:Pasal ] [ sh:class pdp:Ayat ] [ sh:class pdp:Huruf ] ) ;
+        sh:message "referredBy harus menunjuk Pasal, Ayat, atau Huruf yang ada di graf." ;
+    ] .
+
+ps:NormShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Kewajiban, pdp:Hak, pdp:Larangan, pdp:Sanksi ;
+    sh:property [
+        sh:path pdp:appliesTo ;
+        sh:minCount 1 ;
+        sh:class pdp:Actor ;
+        sh:message "Setiap norma harus ditujukan ke minimal satu aktor (pdp:Actor)." ;
+    ] ;
+    sh:property [
+        sh:path pdp:ringkasan ;
+        sh:minCount 1 ;
+        sh:message "Setiap norma wajib punya ringkasan." ;
+    ] ;
+    sh:property [
+        sh:path pdp:sanctionedBy ;
+        sh:class pdp:Sanksi ;
+        sh:message "sanctionedBy harus menunjuk norma Sanksi." ;
+    ] ;
+    sh:property [
+        sh:path pdp:hasException ;
+        sh:or ( [ sh:class pdp:Pasal ] [ sh:class pdp:Ayat ] [ sh:class pdp:Huruf ] ) ;
+        sh:message "hasException harus menunjuk Pasal atau Ayat pengecualian." ;
+    ] ;
+    sh:property [
+        sh:path pdp:hasDeadline ;
+        sh:maxCount 1 ;
+        sh:class pdp:Deadline ;
+        sh:message "Norma maksimal punya satu tenggat (pdp:Deadline)." ;
+    ] .
+
+ps:NormOwnerShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Kewajiban, pdp:Hak, pdp:Larangan, pdp:Sanksi ;
+    sh:property [
+        sh:path [ sh:alternativePath (
+            [ sh:inversePath pdp:establishesNorm ]
+            [ sh:inversePath pdp:imposesObligation ]
+            [ sh:inversePath pdp:grantsRight ]
+            [ sh:inversePath pdp:imposesProhibition ]
+        ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap norma (termasuk sanksi) harus terhubung ke tepat satu pasal atau ayat." ;
+    ] .
+
+ps:SanksiShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Sanksi ;
+    sh:property [
+        sh:path pdp:sanksiTipe ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "Administratif" "Pidana" "PidanaKorporasi" "PidanaTambahan" "PidanaTambahanKorporasi" ) ;
+        sh:message "Sanksi wajib punya satu jenis: Administratif, Pidana, PidanaKorporasi, PidanaTambahan, atau PidanaTambahanKorporasi." ;
+    ] ;
+    sh:property [
+        sh:path pdp:maxPrisonYears ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+    ] ;
+    sh:property [
+        sh:path pdp:maxFineRupiah ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+    ] .
+
+ps:DeadlineShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Deadline ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "Tenggat wajib punya label, misalnya \"3x24 jam\"." ;
+    ] .
+
+ps:MentionShape
+    a sh:NodeShape ;
+    sh:targetClass pdp:Mention ;
+    sh:property [
+        sh:path pdp:inProvision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:class pdp:Pasal ] [ sh:class pdp:Ayat ] [ sh:class pdp:Huruf ] ) ;
+        sh:message "Mention harus menunjuk tepat satu ketentuan yang ada." ;
+    ] ;
+    sh:property [
+        sh:path pdp:mentionsConcept ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class skos:Concept ;
+        sh:message "Mention harus menunjuk tepat satu skos:Concept." ;
+    ] ;
+    sh:property [
+        sh:path pdp:occurrences ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] .
+
+ps:ConceptShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:message "Konsep wajib punya skos:prefLabel." ;
+    ] ;
+    sh:property [
+        sh:path skos:exactMatch ;
+        sh:nodeKind sh:IRI ;
+        sh:message "skos:exactMatch harus berupa IRI (mis. item Wikidata)." ;
+    ] .
