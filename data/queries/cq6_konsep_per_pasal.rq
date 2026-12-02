@@ -1,0 +1,15 @@
+# title: CQ6 · Konsep yang paling sering disebut
+# description: Konsep SKOS dan jumlah ketentuan yang menyebutnya (anotasi Mention), beserta konsep induknya.
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?konsep ?induk (COUNT(DISTINCT ?ketentuan) AS ?jumlahKetentuan) WHERE {
+  ?m a pdp:Mention ;
+     pdp:mentionsConcept ?c ;
+     pdp:inProvision ?ketentuan .
+  ?c skos:prefLabel ?konsep .
+  OPTIONAL { ?c skos:broader/skos:prefLabel ?induk }
+}
+GROUP BY ?konsep ?induk
+ORDER BY DESC(?jumlahKetentuan)
+LIMIT 25

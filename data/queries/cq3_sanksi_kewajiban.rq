@@ -1,0 +1,16 @@
+# title: CQ3 · Sanksi atas pelanggaran kewajiban
+# description: Pasangan kewajiban dan norma sanksinya (sanctionedBy), lengkap dengan jenis sanksi dan pasal sanksi.
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?kewajiban ?pasalKewajiban ?jenisSanksi ?pasalSanksi WHERE {
+  ?p pdp:imposesObligation ?k ;
+     rdfs:label ?pasalKewajiban .
+  ?k pdp:sanctionedBy ?s ;
+     rdfs:label ?kewajiban .
+  ?s pdp:sanksiTipe ?jenisSanksi .
+  ?ps pdp:establishesNorm ?s ;
+      rdfs:label ?pasalSanksi .
+}
+ORDER BY ?pasalKewajiban ?pasalSanksi
+LIMIT 100

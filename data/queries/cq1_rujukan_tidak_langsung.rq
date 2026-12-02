@@ -1,0 +1,12 @@
+# title: CQ1 · Rujukan tidak langsung
+# description: Semua ketentuan yang dirujuk Pasal 70 ayat (1), langsung maupun lewat rantai rujukan (refersTo+).
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX d: <https://pdp-graph.example.org/data/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?target ?label ?ringkasan WHERE {
+  d:Pasal_70_ayat_1 pdp:refersTo+ ?target .
+  ?target rdfs:label ?label .
+  OPTIONAL { ?target pdp:ringkasan ?ringkasan }
+}
+ORDER BY ?label

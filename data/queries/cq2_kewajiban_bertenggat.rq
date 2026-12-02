@@ -1,0 +1,16 @@
+# title: CQ2 · Kewajiban pengendali yang punya tenggat
+# description: Kewajiban yang ditujukan ke Pengendali Data Pribadi beserta tenggat waktunya.
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX d: <https://pdp-graph.example.org/data/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?pasal ?label ?tenggat ?jam ?ringkasan WHERE {
+  ?pasal pdp:imposesObligation ?norma ;
+         rdfs:label ?label .
+  ?norma pdp:appliesTo d:PengendaliDataPribadi ;
+         pdp:hasDeadline ?dl ;
+         pdp:ringkasan ?ringkasan .
+  ?dl rdfs:label ?tenggat .
+  OPTIONAL { ?dl pdp:durationHours ?jam }
+}
+ORDER BY ?label

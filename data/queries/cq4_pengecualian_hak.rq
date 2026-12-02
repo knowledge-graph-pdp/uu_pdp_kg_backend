@@ -1,0 +1,15 @@
+# title: CQ4 · Pengecualian atas hak subjek data
+# description: Hak Subjek Data Pribadi yang punya pengecualian, dan pasal yang menjadi pengecualiannya.
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX d: <https://pdp-graph.example.org/data/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?hak ?ringkasan ?pengecualian WHERE {
+  ?norma a pdp:Hak ;
+         pdp:appliesTo d:SubjekDataPribadi ;
+         rdfs:label ?hak ;
+         pdp:ringkasan ?ringkasan ;
+         pdp:hasException ?e .
+  ?e rdfs:label ?pengecualian .
+}
+ORDER BY ?hak

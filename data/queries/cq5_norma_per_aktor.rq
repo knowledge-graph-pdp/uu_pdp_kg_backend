@@ -1,0 +1,15 @@
+# title: CQ5 · Jumlah norma per aktor
+# description: Rekap berapa kewajiban, hak, larangan, dan sanksi yang ditujukan ke tiap aktor.
+PREFIX pdp: <https://pdp-graph.example.org/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?aktor ?jenis (COUNT(?norma) AS ?jumlah) WHERE {
+  VALUES ?type { pdp:Kewajiban pdp:Hak pdp:Larangan pdp:Sanksi }
+  ?norma a ?type ;
+         pdp:appliesTo ?a .
+  ?a rdfs:label ?aktor .
+  BIND(STRAFTER(STR(?type), "#") AS ?jenis)
+}
+GROUP BY ?aktor ?jenis
+ORDER BY ?aktor DESC(?jumlah)
