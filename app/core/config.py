@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     API_V1_PREFIX: str = "/api/v1"
     GRAPH_PATH: Path = BASE_DIR / "data" / "pdp_graph.ttl"
+    CONCEPTS_PATH: Path = BASE_DIR / "data" / "pdp_concepts.ttl"
+    SHAPES_PATH: Path = BASE_DIR / "data" / "shapes.ttl"
+    QUERIES_DIR: Path = BASE_DIR / "data" / "queries"
+    CORS_ORIGINS: list[str] = []
+    SPARQL_TIMEOUT_SECONDS: float = 10.0
+    SPARQL_MAX_ROWS: int = 1000
+    SPARQL_MAX_CONCURRENT: int = 2
+    SPARQL_ALLOWED_SERVICES: list[str] = ["https://query.wikidata.org/sparql"]
     MIN_QUERY_COVERAGE: float = 0.8
     MIN_RETRIEVAL_SCORE: float = 2.0
     LLM_API_KEY: SecretStr | None = None
