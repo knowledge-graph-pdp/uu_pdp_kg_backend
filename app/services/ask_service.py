@@ -11,6 +11,7 @@ from app.services.llm_answerer import LLMAnswerer
 from app.services.llm_client import LLMClient, LLMError, llm_deadline
 from app.services.retriever import Retriever
 from app.services.sparql_planner import SparqlPlanner
+from app.services.store import get_store
 
 logger = logging.getLogger(__name__)
 
@@ -129,7 +130,7 @@ class HybridEngine:
 
 @lru_cache
 def get_engine() -> Engine:
-    store = GraphStore(settings.GRAPH_PATH)
+    store = get_store()
     extractive = AskEngine(store, Retriever(store))
     if not settings.llm_enabled:
         return extractive
