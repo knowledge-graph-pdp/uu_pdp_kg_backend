@@ -55,6 +55,11 @@ class AskEngine:
         results = self.retriever.search(question)
         if not results or results[0][1] < settings.MIN_RETRIEVAL_SCORE:
             return self.refuse(question)
+        conduct = self.retriever.sanctioned_conduct(question, results)
+        if conduct is not None:
+            attached = {s.id for s in self.store.sanctions_for(conduct)[:1]}
+            others = [p for p, _ in results if p.id != conduct.id and p.id not in attached][:3]
+            return build_answer(self.store, question, conduct, others)
         primary = results[0][0]
         others = [p for p, _ in results[1:4] if p.id != primary.id]
         return build_answer(self.store, question, primary, others)
