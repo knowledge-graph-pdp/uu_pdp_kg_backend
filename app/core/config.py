@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     GRAPH_PATH: Path = BASE_DIR / "data" / "pdp_graph.ttl"
     CORS_ORIGINS: list[str] = []
+    CONCEPTS_PATH: Path = BASE_DIR / "data" / "pdp_concepts.ttl"
     MIN_QUERY_COVERAGE: float = 0.8
     MIN_RETRIEVAL_SCORE: float = 2.0
     LLM_API_KEY: SecretStr | None = None
