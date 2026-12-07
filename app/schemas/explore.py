@@ -40,8 +40,20 @@ class ExploreMention(BaseModel):
     occurrences: int = Field(ge=1)
 
 
+class ExternalReference(BaseModel):
+    uri: str
+    label: str
+    description: str | None = None
+    aliases: list[str] = Field(default_factory=list)
+    mapping_relation: str
+    mapping_reason: str
+    retrieved_at: str
+    source_url: str
+
+
 class ExploreEntityDetail(BaseModel):
     entity: ExploreEntity
+    external_references: list[ExternalReference] = Field(default_factory=list)
     outgoing: list[ExploreLink] = Field(default_factory=list)
     incoming: list[ExploreLink] = Field(default_factory=list)
     mentions: list[ExploreMention] = Field(default_factory=list)

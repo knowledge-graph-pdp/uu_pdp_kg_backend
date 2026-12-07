@@ -15,7 +15,7 @@ def run_query(query: str):
     started = time.monotonic()
     ctx = mp.get_context('spawn')
     receive, send = ctx.Pipe(duplex=False)
-    process = ctx.Process(target=worker, args=(send,query,settings.GRAPH_PATH,settings.CONCEPTS_PATH), daemon=True)
+    process = ctx.Process(target=worker, args=(send,query,settings.GRAPH_PATH,settings.CONCEPTS_PATH,settings.ENRICHMENT_PATH), daemon=True)
     try:
         process.start()
         send.close()

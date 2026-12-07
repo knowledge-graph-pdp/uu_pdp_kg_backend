@@ -8,6 +8,7 @@ from rdflib.namespace import DCTERMS, RDF, RDFS, SKOS
 
 from app.core.config import settings
 from app.schemas.explore import (
+    ExternalReference,
     ExploreEntity,
     ExploreEntityDetail,
     ExploreGraph,
@@ -19,6 +20,7 @@ from app.schemas.explore import (
     ExploreTriple,
 )
 from app.services.graph_store import D, PDP
+from app.services.enrichment import load_enrichment
 
 TYPE_PRIORITY = (
     PDP.Pasal,
@@ -163,10 +165,12 @@ def _type_name(uri: URIRef) -> str:
 
 
 class ExploreService:
-    def __init__(self, graph_path: Path, concepts_path: Path) -> None:
+    def __init__(self, graph_path: Path, concepts_path: Path, enrichment_path: Path | None = None) -> None:
         graph = Graph()
         graph.parse(graph_path, format="turtle")
         graph.parse(concepts_path, format="turtle")
+        self.enrichment = load_enrichment(enrichment_path)
+        graph += self.enrichment
         self.graph = graph
         self.by_id: dict[str, ExploreEntity] = {}
         self.by_iri: dict[str, ExploreEntity] = {}
@@ -342,6 +346,32 @@ class ExploreService:
         )
         return mentions, triples
 
+    def _external_references(self, subject: URIRef) -> list[ExternalReference]:
+        references = []
+        graph = self.enrichment
+        for mapping in graph.subjects(RDF.subject, subject):
+            relation = graph.value(mapping, RDF.predicate)
+            target = graph.value(mapping, RDF.object)
+            reason = graph.value(mapping, PDP.mappingReason)
+            retrieved = graph.value(mapping, DCTERMS.modified)
+            source = graph.value(mapping, DCTERMS.source)
+            if relation not in (SKOS.closeMatch, SKOS.relatedMatch):
+                continue
+            if not isinstance(target, URIRef) or not str(target).startswith("http://www.wikidata.org/entity/Q"):
+                continue
+            if (subject, relation, target) not in graph:
+                continue
+            if not all(value is not None and str(value).strip() for value in (reason, retrieved, source)):
+                continue
+            references.append(ExternalReference(
+                uri=str(target), label=self._label(target),
+                description=self._summary(target),
+                aliases=sorted({str(value) for value in graph.objects(target, SKOS.altLabel) if isinstance(value, Literal)}),
+                mapping_relation=str(relation), mapping_reason=str(reason),
+                retrieved_at=str(retrieved), source_url=str(source),
+            ))
+        return sorted(references, key=lambda reference: (reference.uri, reference.mapping_relation))
+
     def detail(self, identifier: str) -> ExploreEntityDetail | None:
         subject = self._resolve(identifier)
         if subject is None:
@@ -407,6 +437,7 @@ class ExploreService:
         )
         return ExploreEntityDetail(
             entity=entity,
+            external_references=self._external_references(subject),
             outgoing=outgoing,
             incoming=incoming,
             mentions=mentions,
@@ -540,4 +571,5 @@ def get_explore_service() -> ExploreService:
     return ExploreService(
         graph_path=settings.GRAPH_PATH,
         concepts_path=settings.CONCEPTS_PATH,
+        enrichment_path=settings.ENRICHMENT_PATH,
     )
