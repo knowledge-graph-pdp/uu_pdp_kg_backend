@@ -1,0 +1,42 @@
+{
+  "retrieved_at": "2026-12-07T07:36:46.832989+00:00",
+  "review_status": "curated semantic suggestions; no human legal verification",
+  "mappings": [
+    {
+      "concept": "DataPribadi",
+      "entity_id": "Q3702971",
+      "relation": "closeMatch",
+      "mapping_reason": "Personal data is the same general topic; UU 27/2022 Pasal 1(1) supplies the controlling Indonesian statutory definition, so equivalence is not asserted."
+    },
+    {
+      "concept": "Pengendali",
+      "entity_id": "Q59859818",
+      "relation": "closeMatch",
+      "mapping_reason": "Both concern the actor determining purposes and control of personal-data processing; jurisdiction-specific legal definitions may differ (UU Pasal 1(4))."
+    },
+    {
+      "concept": "Prosesor",
+      "entity_id": "Q125537652",
+      "relation": "closeMatch",
+      "mapping_reason": "Wikidata explicitly describes the GDPR legal data processor, matching the on-behalf-of role in UU Pasal 1(5) while retaining jurisdictional differences."
+    },
+    {
+      "concept": "Portabilitas",
+      "entity_id": "Q25325217",
+      "relation": "relatedMatch",
+      "mapping_reason": "Wikidata describes general data portability and avoiding lock-in; local concept denotes the statutory right and conditions in UU Pasal 13, a related but narrower legal scope."
+    },
+    {
+      "concept": "Persetujuan",
+      "entity_id": "Q231043",
+      "relation": "relatedMatch",
+      "mapping_reason": "General consent is related to explicit valid consent for personal-data processing; the external concept does not encode UU Pasal 20(2)(a) and Pasal 21-24 conditions."
+    },
+    {
+      "concept": "Keamanan",
+      "entity_id": "Q189900",
+      "relation": "relatedMatch",
+      "mapping_reason": "Information security covers information and systems generally; local data-security topic concerns personal-data safeguards under UU Pasal 35-39."
+    }
+  ]
+}

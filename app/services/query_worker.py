@@ -17,7 +17,7 @@ def walk(value):
             yield from walk(child)
 
 
-def evaluate(query, graph_path, concepts_path):
+def evaluate(query, graph_path, concepts_path, enrichment_path=None):
     try:
         prepared = prepareQuery(query)
     except Exception:
@@ -29,8 +29,10 @@ def evaluate(query, graph_path, concepts_path):
             return {'error': 'invalid_query', 'message': 'SERVICE dan FROM tidak diizinkan; gunakan dataset lokal.'}
     graph = Graph().parse(graph_path, format='turtle')
     graph.parse(concepts_path, format='turtle')
+    from app.services.enrichment import load_enrichment
+    graph += load_enrichment(enrichment_path)
     from app.services.explore_service import ExploreService
-    explorer = ExploreService(graph_path, concepts_path)
+    explorer = ExploreService(graph_path, concepts_path, enrichment_path)
 
     def binding(value):
         if value is None:
@@ -51,9 +53,9 @@ def evaluate(query, graph_path, concepts_path):
             'boolean':None,'returned_rows':min(len(rows),200),'truncated':len(rows)>200}
 
 
-def worker(send, query, graph_path, concepts_path):
+def worker(send, query, graph_path, concepts_path, enrichment_path=None):
     try:
-        result = evaluate(query, graph_path, concepts_path)
+        result = evaluate(query, graph_path, concepts_path, enrichment_path)
         if len(pickle.dumps(result)) > 2_000_000:
             result = {'error':'result_too_large','message':'Hasil melebihi 2 MB. Kurangi kolom atau panjang nilai hasil.'}
         send.send(result)

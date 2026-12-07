@@ -1055,11 +1055,6 @@ d:Mention_288 a pdp:Mention ;
     pdp:mentionsConcept d:Concept_Pengecualian ;
     pdp:occurrences 1 .
 
-d:Mention_289 a pdp:Mention ;
-    pdp:inProvision d:Pasal_50_ayat_1 ;
-    pdp:mentionsConcept d:Concept_Keamanan ;
-    pdp:occurrences 1 .
-
 d:Mention_29 a pdp:Mention ;
     pdp:inProvision d:Pasal_4_ayat_2 ;
     pdp:mentionsConcept d:Concept_DataAnak ;
@@ -1888,11 +1883,6 @@ d:Mention_69 a pdp:Mention ;
 d:Mention_7 a pdp:Mention ;
     pdp:inProvision d:Pasal_1 ;
     pdp:mentionsConcept d:Concept_BadanPublik ;
-    pdp:occurrences 1 .
-
-d:Mention_70 a pdp:Mention ;
-    pdp:inProvision d:Pasal_15_ayat_1 ;
-    pdp:mentionsConcept d:Concept_Keamanan ;
     pdp:occurrences 1 .
 
 d:Mention_71 a pdp:Mention ;

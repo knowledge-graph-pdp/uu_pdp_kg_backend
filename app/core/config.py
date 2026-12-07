@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     GRAPH_PATH: Path = BASE_DIR / "data" / "pdp_graph.ttl"
     CORS_ORIGINS: list[str] = []
     CONCEPTS_PATH: Path = BASE_DIR / "data" / "pdp_concepts.ttl"
+    ENRICHMENT_PATH: Path | None = BASE_DIR / "data" / "pdp_enrichment.ttl"
     MIN_QUERY_COVERAGE: float = 0.8
     MIN_RETRIEVAL_SCORE: float = 2.0
     LLM_API_KEY: SecretStr | None = None

@@ -1,0 +1,126 @@
+@prefix d: <https://pdp-graph.example.org/data/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix pdp: <https://pdp-graph.example.org/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:Mapping_DataPribadi a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q3702971.json> ;
+    rdf:object wd:Q3702971 ;
+    rdf:predicate skos:closeMatch ;
+    rdf:subject d:Concept_DataPribadi ;
+    pdp:mappingReason "Personal data is the same general topic; UU 27/2022 Pasal 1(1) supplies the controlling Indonesian statutory definition, so equivalence is not asserted." ;
+    pdp:sourceRevision 2551201669 .
+
+d:Mapping_Keamanan a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q189900.json> ;
+    rdf:object wd:Q189900 ;
+    rdf:predicate skos:relatedMatch ;
+    rdf:subject d:Concept_Keamanan ;
+    pdp:mappingReason "Information security covers information and systems generally; local data-security topic concerns personal-data safeguards under UU Pasal 35-39." ;
+    pdp:sourceRevision 2576333483 .
+
+d:Mapping_Pengendali a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q59859818.json> ;
+    rdf:object wd:Q59859818 ;
+    rdf:predicate skos:closeMatch ;
+    rdf:subject d:Concept_Pengendali ;
+    pdp:mappingReason "Both concern the actor determining purposes and control of personal-data processing; jurisdiction-specific legal definitions may differ (UU Pasal 1(4))." ;
+    pdp:sourceRevision 2351509591 .
+
+d:Mapping_Persetujuan a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q231043.json> ;
+    rdf:object wd:Q231043 ;
+    rdf:predicate skos:relatedMatch ;
+    rdf:subject d:Concept_Persetujuan ;
+    pdp:mappingReason "General consent is related to explicit valid consent for personal-data processing; the external concept does not encode UU Pasal 20(2)(a) and Pasal 21-24 conditions." ;
+    pdp:sourceRevision 2568225762 .
+
+d:Mapping_Portabilitas a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q25325217.json> ;
+    rdf:object wd:Q25325217 ;
+    rdf:predicate skos:relatedMatch ;
+    rdf:subject d:Concept_Portabilitas ;
+    pdp:mappingReason "Wikidata describes general data portability and avoiding lock-in; local concept denotes the statutory right and conditions in UU Pasal 13, a related but narrower legal scope." ;
+    pdp:sourceRevision 2551170606 .
+
+d:Mapping_Prosesor a pdp:ExternalMapping ;
+    dcterms:modified "2026-12-07T07:36:46.832989+00:00"^^xsd:dateTime ;
+    dcterms:source <https://www.wikidata.org/wiki/Special:EntityData/Q125537652.json> ;
+    rdf:object wd:Q125537652 ;
+    rdf:predicate skos:closeMatch ;
+    rdf:subject d:Concept_Prosesor ;
+    pdp:mappingReason "Wikidata explicitly describes the GDPR legal data processor, matching the on-behalf-of role in UU Pasal 1(5) while retaining jurisdictional differences." ;
+    pdp:sourceRevision 2534943183 .
+
+d:Concept_DataPribadi skos:closeMatch wd:Q3702971 .
+
+d:Concept_Keamanan skos:relatedMatch wd:Q189900 .
+
+d:Concept_Pengendali skos:closeMatch wd:Q59859818 .
+
+d:Concept_Persetujuan skos:relatedMatch wd:Q231043 .
+
+d:Concept_Portabilitas skos:relatedMatch wd:Q25325217 .
+
+d:Concept_Prosesor skos:closeMatch wd:Q125537652 .
+
+wd:Q125537652 rdfs:label "data processor"@en ;
+    dcterms:description "legal term defined in the GDPR"@en ;
+    dcterms:modified "2026-08-22T17:31:50+00:00"^^xsd:dateTime ;
+    skos:altLabel "processor"@en .
+
+wd:Q189900 rdfs:label "information security"@en,
+        "keamanan informasi"@id ;
+    dcterms:description "practice of protecting information and systems by mitigating information risks"@en,
+        "melindungi informasi dengan mengurangi resiko informasi"@id ;
+    dcterms:modified "2026-11-30T12:13:52+00:00"^^xsd:dateTime ;
+    skos:altLabel "InfoSec"@en,
+        "data security"@en,
+        "info sec"@en,
+        "information assurance"@en,
+        "information protection"@en,
+        "aspek keamanan informasi"@id,
+        "sekuriti informasi"@id .
+
+wd:Q231043 rdfs:label "consent"@en,
+        "persetujuan"@id ;
+    dcterms:description "expression granting permission to proceed with a proposal"@en ;
+    dcterms:modified "2026-11-12T09:02:27+00:00"^^xsd:dateTime ;
+    skos:altLabel "approval"@en,
+        "authorization"@en,
+        "green light"@en,
+        "okay"@en,
+        "permission"@en,
+        "sanction"@en,
+        "say yes"@en,
+        "saying yes"@en .
+
+wd:Q25325217 rdfs:label "data portability"@en ;
+    dcterms:description "ability to export, back up and transfer user data to prevent vendor lock-in"@en ;
+    dcterms:modified "2026-09-30T05:42:40+00:00"^^xsd:dateTime .
+
+wd:Q3702971 rdfs:label "personal data"@en,
+        "data pribadi"@id ;
+    dcterms:description "any piece of information about a person that is not publicly known, or that allows identification of that person"@en ;
+    dcterms:modified "2026-09-30T07:13:36+00:00"^^xsd:dateTime ;
+    skos:altLabel "personal details"@en,
+        "personal information"@en,
+        "personally-identifying data"@en,
+        "private data"@en,
+        "private details"@en,
+        "private information"@en .
+
+wd:Q59859818 rdfs:label "data controller"@en ;
+    dcterms:description "natural or legal person, public authority, agency or other body which determines the purposes and means of personal data processing"@en ;
+    dcterms:modified "2025-05-23T08:18:54+00:00"^^xsd:dateTime ;
+    skos:altLabel "controller"@en .
+
