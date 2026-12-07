@@ -59,3 +59,36 @@ def test_security_mentions_exclude_national_security_exceptions():
     assert D.Pasal_35 in provisions
     assert D.Pasal_39_ayat_2 in provisions
     assert local.value(D.Concept_Keamanan, PDP.verified).toPython() is False
+
+
+@pytest.mark.parametrize("failure", ["network", "validation"])
+def test_fetch_failure_leaves_existing_snapshot_and_manifest_untouched(tmp_path, monkeypatch, failure):
+    import subprocess
+    root = tmp_path
+    directory = root / 'data/wikidata/raw'
+    directory.mkdir(parents=True)
+    mappings = [{'entity_id': 'Q1'}, {'entity_id': 'Q2'}]
+    manifest_path = directory.parent / 'manifest.json'
+    original = json.dumps({'retrieved_at': 'old', 'mappings': mappings})
+    manifest_path.write_text(original)
+    (directory / 'Q1.json').write_text('original')
+    calls = []
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == 2:
+            if failure == 'network':
+                raise subprocess.CalledProcessError(22, 'curl')
+            return subprocess.CompletedProcess('curl', 0, b'{"entities": {"Q2": {"id": "Q2"}}}')
+        return subprocess.CompletedProcess('curl', 0, json.dumps({'entities': {'Q1': {'id': 'Q1', 'lastrevid': 1, 'modified': '2026-01-01T00:00:00Z'}}}).encode())
+    monkeypatch.setattr(pipeline.subprocess, 'run', fake_run)
+    monkeypatch.setattr(pipeline, 'ROOT', root)
+    monkeypatch.setattr('sys.argv', ['enrich_wikidata.py', '--fetch'])
+    with pytest.raises((subprocess.CalledProcessError, ValueError)):
+        pipeline.main()
+    assert (directory / 'Q1.json').read_text() == 'original'
+    assert manifest_path.read_text() == original
+
+
+def test_invalid_qid_is_rejected_before_path_access(tmp_path):
+    with pytest.raises(ValueError, match='entity ID'):
+        pipeline.load_snapshots(tmp_path, [{'entity_id': '../Q1'}])
