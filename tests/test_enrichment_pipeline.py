@@ -49,3 +49,13 @@ def test_committed_snapshots_reproduce_rdf():
     for row in manifest['mappings']:
         assert (D['Concept_' + row['concept']], RDF.type, SKOS.Concept) in local
         assert entities[row['entity_id']]['lastrevid'] > 0
+
+
+def test_security_mentions_exclude_national_security_exceptions():
+    local = Graph().parse(ROOT / 'data/pdp_concepts.ttl')
+    provisions = {local.value(m, PDP.inProvision) for m in local.subjects(PDP.mentionsConcept, D.Concept_Keamanan)}
+    assert D.Pasal_15_ayat_1 not in provisions
+    assert D.Pasal_50_ayat_1 not in provisions
+    assert D.Pasal_35 in provisions
+    assert D.Pasal_39_ayat_2 in provisions
+    assert local.value(D.Concept_Keamanan, PDP.verified).toPython() is False
