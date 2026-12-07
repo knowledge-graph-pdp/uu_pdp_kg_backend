@@ -19,13 +19,23 @@ def run_query(query: str):
     try:
         process.start()
         send.close()
+        completed = threading.Event()
+        payload = []
+        def read_result():
+            try:
+                payload.append(receive.recv())
+            except (EOFError, OSError):
+                pass
+            finally:
+                completed.set()
+        reader = threading.Thread(target=read_result, daemon=True)
+        reader.start()
         remaining = max(0, TIMEOUT_SECONDS - (time.monotonic()-started))
-        if not receive.poll(remaining):
+        if not completed.wait(remaining):
             raise HTTPException(504, detail={'code':'timeout','message':'Query melewati batas 10 detik. Sederhanakan query.'})
-        try:
-            result = receive.recv()
-        except EOFError:
+        if not payload:
             raise HTTPException(500, detail={'code':'worker_error','message':'Proses query berhenti tanpa hasil.'})
+        result = payload[0]
         if 'error' in result:
             raise HTTPException(400 if result['error']=='invalid_query' else 500,
                                 detail={'code':result['error'],'message':result['message']})

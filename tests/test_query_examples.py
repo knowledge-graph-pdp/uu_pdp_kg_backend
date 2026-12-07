@@ -13,3 +13,7 @@ def test_examples():
             result=c.post('/api/v1/query',json={'query':e['query']})
             assert result.status_code==200, e['id']
             assert result.json()['returned_rows']>0, e['id']
+
+            expected={'cq1':'Pasal_46_ayat_1','cq2':'Pasal_30','cq3':'DataPribadiUmum','cq4':'Norm_57_2','cq5':'Norm_25_1'}
+            values={b['value'].rsplit('/',1)[-1] for row in result.json()['rows'] for b in row.values() if b}
+            assert expected[e['id']] in values

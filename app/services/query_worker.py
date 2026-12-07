@@ -1,5 +1,6 @@
 """Isolated, local-only SPARQL evaluation."""
 from itertools import islice
+import pickle
 from rdflib import Graph, URIRef, BNode, Literal, RDFS, SKOS
 from rdflib.plugins.sparql import prepareQuery
 from rdflib.plugins.sparql.parserutils import CompValue
@@ -44,15 +45,18 @@ def evaluate(query, graph_path, concepts_path):
     if result.type == 'ASK':
         return {'query_type':'ASK', 'variables':[], 'rows':[], 'boolean':bool(result.askAnswer), 'returned_rows':None, 'truncated':False}
     variables = [str(v) for v in result.vars]
-    rows = list(islice(iter(result), 201))
+    rows = list(islice(result.bindings, 201))
     return {'query_type':'SELECT','variables':variables,
-            'rows':[{v:binding(row[i]) for i,v in enumerate(variables)} for row in rows[:200]],
+            'rows':[{v:binding(row.get(result.vars[i])) for i,v in enumerate(variables)} for row in rows[:200]],
             'boolean':None,'returned_rows':min(len(rows),200),'truncated':len(rows)>200}
 
 
 def worker(send, query, graph_path, concepts_path):
     try:
-        send.send(evaluate(query, graph_path, concepts_path))
+        result = evaluate(query, graph_path, concepts_path)
+        if len(pickle.dumps(result)) > 2_000_000:
+            result = {'error':'result_too_large','message':'Hasil melebihi 2 MB. Kurangi kolom atau panjang nilai hasil.'}
+        send.send(result)
     except Exception:
         send.send({'error':'execution_error','message':'Query gagal diproses. Periksa query atau ketersediaan dataset.'})
     finally:

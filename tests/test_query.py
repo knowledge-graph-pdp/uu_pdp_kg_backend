@@ -58,3 +58,26 @@ def test_busy():
         assert client.post('/api/v1/query',json={'query':'ASK {?s ?p ?o}'}).status_code==429
     finally:
         _gate.release()
+
+def test_all_unbound_row():
+    r=client.post('/api/v1/query',json={'query':'SELECT ?empty WHERE { OPTIONAL { <urn:none> <urn:none> ?empty } }'})
+    assert r.json()['rows']==[{'empty':None}]
+
+def partial_worker(send, *args):
+    import os, struct, time
+    os.write(send.fileno(),struct.pack('!i',100))
+    os.write(send.fileno(),b'x')
+    time.sleep(5)
+
+def test_partial_ipc_deadline(monkeypatch):
+    import time
+    from app.services import query_service
+    original=query_service.worker
+    monkeypatch.setattr(query_service,'worker',partial_worker)
+    monkeypatch.setattr(query_service,'TIMEOUT_SECONDS',.4)
+    start=time.monotonic()
+    assert client.post('/api/v1/query',json={'query':'ASK {?s ?p ?o}'}).status_code==504
+    assert time.monotonic()-start<2
+    monkeypatch.setattr(query_service,'worker',original)
+    monkeypatch.setattr(query_service,'TIMEOUT_SECONDS',10)
+    assert client.post('/api/v1/query',json={'query':'ASK {?s ?p ?o}'}).status_code==200
