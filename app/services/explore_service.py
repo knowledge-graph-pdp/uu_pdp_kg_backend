@@ -357,7 +357,7 @@ class ExploreService:
             source = graph.value(mapping, DCTERMS.source)
             if relation not in (SKOS.closeMatch, SKOS.relatedMatch):
                 continue
-            if not isinstance(target, URIRef) or not str(target).startswith("http://www.wikidata.org/entity/Q"):
+            if not isinstance(target, URIRef) or re.fullmatch(r"https?://www\.wikidata\.org/entity/Q[1-9][0-9]*", str(target)) is None:
                 continue
             if (subject, relation, target) not in graph:
                 continue
@@ -368,7 +368,8 @@ class ExploreService:
                 description=self._summary(target),
                 aliases=sorted({str(value) for value in graph.objects(target, SKOS.altLabel) if isinstance(value, Literal)}),
                 mapping_relation=str(relation), mapping_reason=str(reason),
-                retrieved_at=str(retrieved), source_url=str(source),
+                retrieved_at=str(retrieved),
+                source_url="https://www.wikidata.org/wiki/" + _local(target),
             ))
         return sorted(references, key=lambda reference: (reference.uri, reference.mapping_relation))
 

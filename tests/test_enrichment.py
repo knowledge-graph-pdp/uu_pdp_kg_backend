@@ -36,7 +36,7 @@ def test_snapshot_exposes_structured_external_reference_without_changing_ask(tmp
         'description': 'measurement of characteristics', 'aliases': ['biometry'],
         'mapping_relation': 'http://www.w3.org/2004/02/skos/core#closeMatch',
         'mapping_reason': 'Broader external context', 'retrieved_at': '2026-12-07T00:00:00Z',
-        'source_url': 'https://www.wikidata.org/wiki/Special:EntityData/Q123.json',
+        'source_url': 'https://www.wikidata.org/wiki/Q123',
     }]
     assert evaluate(QUERY, settings.GRAPH_PATH, settings.CONCEPTS_PATH, path)['boolean'] is True
     assert evaluate(QUERY, settings.GRAPH_PATH, settings.CONCEPTS_PATH)['boolean'] is False
@@ -83,3 +83,13 @@ def test_configured_snapshot_reaches_explore_and_query_endpoints(tmp_path, monke
             assert result.json()['boolean'] is True
     finally:
         get_explore_service.cache_clear()
+
+
+def test_committed_snapshot_links_to_wikidata_article_and_preserves_raw_provenance():
+    from rdflib.namespace import DCTERMS
+
+    service = ExploreService(settings.GRAPH_PATH, settings.CONCEPTS_PATH, settings.ENRICHMENT_PATH)
+    reference = service.detail('Concept_DataPribadi').external_references[0]
+    assert reference.uri == 'http://www.wikidata.org/entity/Q3702971'
+    assert reference.source_url == 'https://www.wikidata.org/wiki/Q3702971'
+    assert URIRef('https://www.wikidata.org/wiki/Special:EntityData/Q3702971.json') in set(service.enrichment.objects(None, DCTERMS.source))
