@@ -16,6 +16,17 @@ def test_block_remote():
     for q in ['SELECT * FROM <https://example.com> WHERE {?s ?p ?o}', 'SELECT * WHERE { SERVICE <https://example.com> {?s ?p ?o}}', 'DELETE WHERE {?s ?p ?o}']:
         assert client.post('/api/v1/query',json={'query':q}).status_code == 400
 
+def test_update_rejected_with_specific_message():
+    for q in ['INSERT DATA { <urn:a> <urn:b> <urn:c> }', 'DELETE WHERE {?s ?p ?o}', 'LOAD <http://example.com>']:
+        r = client.post('/api/v1/query', json={'query': q})
+        assert r.status_code == 400
+        assert r.json()['detail']['message'] == 'Hanya SELECT dan ASK yang diizinkan.'
+
+def test_malformed_query_reports_syntax_error():
+    r = client.post('/api/v1/query', json={'query': 'SELECT ?s WHERE { ?s '})
+    assert r.status_code == 400
+    assert r.json()['detail']['message'] == 'Sintaks SPARQL tidak valid.'
+
 def test_types_and_unbound():
     r=client.post('/api/v1/query',json={'query':'SELECT ?n ?text ?empty WHERE { BIND(42 AS ?n) BIND("SERVICE"@id AS ?text) OPTIONAL { <urn:none> <urn:none> ?empty }}'})
     assert r.status_code==200

@@ -2,7 +2,7 @@
 from itertools import islice
 import pickle
 from rdflib import Graph, URIRef, BNode, Literal, RDFS, SKOS
-from rdflib.plugins.sparql import prepareQuery
+from rdflib.plugins.sparql import prepareQuery, prepareUpdate
 from rdflib.plugins.sparql.parserutils import CompValue
 from pyparsing import ParseResults
 
@@ -21,7 +21,12 @@ def evaluate(query, graph_path, concepts_path, enrichment_path=None):
     try:
         prepared = prepareQuery(query)
     except Exception:
-        return {'error': 'invalid_query', 'message': 'Sintaks SPARQL tidak valid.'}
+        # Update requests (INSERT/DELETE/LOAD/...) are not valid query grammar; name the real reason.
+        try:
+            prepareUpdate(query)
+        except Exception:
+            return {'error': 'invalid_query', 'message': 'Sintaks SPARQL tidak valid.'}
+        return {'error': 'invalid_query', 'message': 'Hanya SELECT dan ASK yang diizinkan.'}
     if prepared.algebra.name not in {'SelectQuery', 'AskQuery'}:
         return {'error': 'invalid_query', 'message': 'Hanya SELECT dan ASK yang diizinkan.'}
     for node in walk(prepared.algebra):
