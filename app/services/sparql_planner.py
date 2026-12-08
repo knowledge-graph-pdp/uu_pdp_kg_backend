@@ -1,9 +1,9 @@
 import re
 
-from rdflib.plugins.sparql import prepareQuery
 
 from app.services.graph_store import D, PDP, GraphStore
 from app.services.llm_client import LLMClient, LLMError
+from app.services.sparql import prepare
 
 SCHEMA_PROMPT = """Anda menerjemahkan pertanyaan tentang UU No. 27 Tahun 2022 (Pelindungan Data Pribadi) menjadi satu query SPARQL SELECT atas graf RDF.
 
@@ -54,7 +54,7 @@ class SparqlPlanner:
         if FORBIDDEN.search(query):
             return []
         try:
-            prepared = prepareQuery(query, initNs={"pdp": PDP, "d": D})
+            prepared = prepare(query, {"pdp": PDP, "d": D})
         except Exception:
             return []
         if prepared.algebra.name != "SelectQuery":

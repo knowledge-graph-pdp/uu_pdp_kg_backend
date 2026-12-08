@@ -13,6 +13,7 @@ from app.schemas.search import FacetOption, SearchFacets, SearchFilters, SearchH
 from app.services.graph_store import D, NORM_KINDS, PDP, GraphStore, Provision, _local
 from app.services.retriever import Retriever
 from app.services.store import get_store
+from app.services.sparql import prepare
 
 SAFE_ID = re.compile(r"^[A-Za-z0-9_]+$")
 RELATIVE_CUTOFF = 0.2
@@ -88,7 +89,7 @@ class SearchService:
             raise InvalidFilter(f"Bab tidak dikenal: {filters.bab}")
 
     def candidates(self, sparql: str) -> set[str]:
-        return {_local(row[0]) for row in self.store.graph.query(sparql)}
+        return {_local(row[0]) for row in self.store.graph.query(prepare(sparql))}
 
     # ----------------------------------------------------------------- ranking
     def rank(self, query: str, allowed: set[str]) -> list[tuple[Provision, float | None]]:
