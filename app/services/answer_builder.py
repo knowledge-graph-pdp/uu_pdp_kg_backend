@@ -21,22 +21,40 @@ QUICK_TITLES = {
     "Sanksi": "Ancaman Sanksi",
 }
 DEADLINE_PATTERN = re.compile(r"\d+\s*x\s*\d+\s*jam|\d+\s*tahun|\d+\s*bulan", re.IGNORECASE)
+SANCTION_INTENT = re.compile(r"\b(sanksi|hukuman|denda|pidana|dipidana|ancaman|akibat|konsekuensi)\b", re.IGNORECASE)
 
 
 def _basis_label(provision: Provision) -> str:
     return provision.label
 
 
-def _lead(provision: Provision) -> tuple[str, list[str]]:
+def _attached_sanction(store: GraphStore, question: str, provision: Provision) -> tuple[Provision, str] | None:
+    """The sanction provision and its text, when the question asks about consequences."""
+    if SANCTION_INTENT.search(question) is None or store.is_sanction(provision):
+        return None
+    for sanction in store.sanctions_for(provision):
+        for norm in store.norms_of(sanction):
+            if norm.kind == "Sanksi" and norm.summary:
+                return sanction, norm.summary
+    return None
+
+
+def _lead(provision: Provision, sanction: tuple[Provision, str] | None = None) -> tuple[str, list[str]]:
     lead = f"Berdasarkan {provision.label} {DOCUMENT} tentang Pelindungan Data Pribadi: {provision.summary}"
     highlights = [DOCUMENT, provision.label]
     match = DEADLINE_PATTERN.search(provision.summary)
     if match:
         highlights.append(match.group(0))
+    if sanction is not None:
+        source, text = sanction
+        lead += f" Pelanggaran ketentuan ini dikenai sanksi berdasarkan {source.label}: {text}"
+        highlights.append(source.label)
     return lead, highlights
 
 
-def _detail(store: GraphStore, provision: Provision, others: list[Provision]) -> str:
+def _detail(
+    store: GraphStore, provision: Provision, others: list[Provision], sanction_in_lead: bool = False
+) -> str:
     lines: list[str] = []
     for item in others[:2]:
         lines.append(f"{item.label}: {item.summary}")
@@ -45,7 +63,7 @@ def _detail(store: GraphStore, provision: Provision, others: list[Provision]) ->
         names = ", ".join(e.label for e in exceptions[:3])
         lines.append(f"Pengecualian diatur pada {names}.")
     sanction_norms = store.sanction_norms_for(provision)
-    if sanction_norms:
+    if sanction_norms and not sanction_in_lead:
         lines.append(f"Konsekuensi: {sanction_norms[0].summary}")
     if not lines and provision.parent:
         parent = store.provisions[provision.parent]
@@ -129,7 +147,8 @@ def build_answer(
     primary: Provision,
     others: list[Provision],
 ) -> AskResponse:
-    lead, highlights = _lead(primary)
+    sanction = _attached_sanction(store, question, primary)
+    lead, highlights = _lead(primary, sanction)
     legal_basis = [LegalBasis(label=_basis_label(primary), kind="pasal")]
     for item in others[:2]:
         legal_basis.append(LegalBasis(label=_basis_label(item), kind="pasal"))
@@ -142,7 +161,7 @@ def build_answer(
         answer=AnswerText(
             lead=lead,
             highlights=highlights,
-            detail=_detail(store, primary, others),
+            detail=_detail(store, primary, others, sanction_in_lead=sanction is not None),
         ),
         legal_basis=legal_basis,
         norm_summary=_norm_rows(store, primary),

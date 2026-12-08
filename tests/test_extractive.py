@@ -37,3 +37,32 @@ def test_sanction_question_without_conduct_does_not_pull_in_a_prohibition():
     response = ENGINE.answer("Berapa maksimum pidana denda untuk korporasi?")
     assert response.status == "answered"
     assert not any(label.startswith(("Pasal 65", "Pasal 66")) for label in _pasal(response))
+
+
+def test_sanction_question_leads_with_the_attached_sanction():
+    response = ENGINE.answer(
+        "Apa sanksi jika pengendali tidak memberitahu kegagalan pelindungan data?"
+    )
+    assert response.status == "answered"
+    sanction = _sanksi(response)[0].removeprefix("Sanksi: ")
+    assert sanction in response.answer.lead
+    assert sanction in response.answer.highlights
+    assert "sanksi" in response.answer.lead.lower()
+    # The consequence is stated once, in the lead, not repeated in the detail.
+    assert "Konsekuensi:" not in response.answer.detail
+
+
+def test_non_sanction_question_keeps_plain_lead():
+    response = ENGINE.answer("Berapa lama batas waktu pemberitahuan kebocoran data pribadi?")
+    assert response.status == "answered"
+    assert "dikenai sanksi" not in response.answer.lead
+
+
+def test_compensation_wording_reaches_the_damages_provision():
+    for question in [
+        "apakah korban bisa mendapatkan kompensasi jika terjadi kebocoran data?",
+        "bisakah subjek data menuntut ganti rugi?",
+    ]:
+        response = ENGINE.answer(question)
+        assert response.status == "answered", question
+        assert "Pasal 12 ayat (1)" in _pasal(response), (question, _pasal(response))

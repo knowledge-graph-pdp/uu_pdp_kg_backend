@@ -28,6 +28,10 @@ SYNONYMS = {
     "konsekuensi": "sanksi",
     "dihapus": "menghapus",
     "dipenjara": "pidana penjara",
+    "kompensasi": "ganti rugi",
+    "ganti kerugian": "ganti rugi",
+    "korban": "subjek data",
+    "menuntut": "menggugat",
 }
 
 OUT_OF_SCOPE = re.compile(

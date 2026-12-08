@@ -219,3 +219,37 @@ def test_without_key_uses_extractive_engine(monkeypatch):
     finally:
         ask_service.get_engine.cache_clear()
     assert isinstance(engine, AskEngine)
+
+
+def test_transient_overload_is_retried(monkeypatch):
+    from app.services import llm_client
+
+    monkeypatch.setattr(llm_client, "RETRY_DELAYS", (0.0, 0.0))
+    attempts = {"n": 0}
+    good = scripted(GOOD)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            return httpx.Response(503, json={"error": {"status": "UNAVAILABLE"}})
+        return good(request)
+
+    response = make_engine(handler).answer(QUESTION)
+    assert response.answer.lead.startswith("Berdasarkan UU No. 27 Tahun 2022")
+    assert attempts["n"] >= 2
+
+
+@pytest.mark.parametrize("status, expected_calls", [(503, 3), (429, 3), (400, 1)])
+def test_retry_is_bounded_and_skips_client_errors(monkeypatch, status, expected_calls):
+    from app.services import llm_client
+
+    monkeypatch.setattr(llm_client, "RETRY_DELAYS", (0.0, 0.0))
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(status, json={})
+
+    response = make_engine(handler).answer(QUESTION)
+    assert response.status == "answered"  # extractive fallback still answers
+    assert calls["n"] == expected_calls

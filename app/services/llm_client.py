@@ -19,6 +19,10 @@ class LLMError(Exception):
 
 
 MIN_CALL_SECONDS = 1.0
+# Overloaded or rate-limited providers (e.g. Gemini's 503 "high demand") often succeed moments
+# later, so these statuses are retried after a short pause while the total budget allows.
+RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
+RETRY_DELAYS = (0.6, 1.2)
 
 _deadline: ContextVar[float | None] = ContextVar("llm_deadline", default=None)
 
@@ -66,8 +70,23 @@ class LLMClient:
         }
         if self.json_mode:
             payload["response_format"] = {"type": "json_object"}
+        response = self._post(payload)
+        for delay in RETRY_DELAYS:
+            if response.status_code not in RETRYABLE_STATUS or not self._has_time_for(delay):
+                break
+            time.sleep(delay)
+            response = self._post(payload)
+        if response.status_code >= 400:
+            raise LLMError("http", f"Layanan LLM mengembalikan HTTP {response.status_code}.")
         try:
-            response = self.client.post(
+            content = response.json()["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError, TypeError) as error:
+            raise LLMError("parse", "Format respons LLM tidak dikenali.") from error
+        return self._parse_json(content)
+
+    def _post(self, payload: dict[str, Any]) -> httpx.Response:
+        try:
+            return self.client.post(
                 f"{self.base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json=payload,
@@ -77,13 +96,10 @@ class LLMClient:
             raise LLMError("timeout", "Layanan LLM tidak merespons tepat waktu.") from error
         except httpx.HTTPError as error:
             raise LLMError("network", f"Tidak dapat menghubungi layanan LLM: {type(error).__name__}") from error
-        if response.status_code >= 400:
-            raise LLMError("http", f"Layanan LLM mengembalikan HTTP {response.status_code}.")
-        try:
-            content = response.json()["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, IndexError, TypeError) as error:
-            raise LLMError("parse", "Format respons LLM tidak dikenali.") from error
-        return self._parse_json(content)
+
+    def _has_time_for(self, delay: float) -> bool:
+        deadline = _deadline.get()
+        return deadline is None or deadline - time.monotonic() - delay >= MIN_CALL_SECONDS
 
     def _parse_json(self, content: str) -> dict[str, Any]:
         text = content.strip()
