@@ -75,3 +75,44 @@ def test_unknown_entity_returns_404():
     with TestClient(app) as client:
         response = client.get("/api/v1/explore/entities/Pasal_999")
     assert response.status_code == 404
+
+
+def _graph(entity_id, depth=2):
+    with TestClient(app) as client:
+        response = client.get(f"/api/v1/explore/entities/{entity_id}/graph", params={"depth": depth})
+    assert response.status_code == 200
+    payload = response.json()
+    payload["by_id"] = {node["id"].rsplit("/", 1)[-1]: node for node in payload["nodes"]}
+    return payload
+
+
+def test_graph_does_not_expand_through_hub_nodes():
+    # Pasal 35 belongs to Bab VI; the chapter's other ~36 pasal are siblings, not relations.
+    payload = _graph("Pasal_35")
+    assert "Bab_VI" in payload["by_id"]
+    assert "Pasal_30" not in payload["by_id"]
+    assert len(payload["nodes"]) < 15
+    assert payload["by_id"]["Bab_VI"]["hidden"] >= 30
+
+
+def test_hub_at_the_centre_is_expanded():
+    payload = _graph("Bab_VI", depth=1)
+    assert "Pasal_35" in payload["by_id"]
+    centre = payload["by_id"]["Bab_VI"]
+    assert centre["hidden"] == 0
+
+
+def test_graph_reports_relations_cut_by_the_size_limit():
+    # The controller is directly related to 42 entities; only 40 nodes fit, centre included.
+    payload = _graph("PengendaliDataPribadi", depth=1)
+    assert len(payload["nodes"]) <= 40
+    assert payload["truncated"] == 42 - (len(payload["nodes"]) - 1)
+    small = _graph("Pasal_12_ayat_1")
+    assert small["truncated"] == 0
+
+
+def test_hub_centre_shows_only_its_direct_members():
+    shallow = _graph("PengendaliDataPribadi", depth=1)
+    deep = _graph("PengendaliDataPribadi", depth=2)
+    assert set(deep["by_id"]) == set(shallow["by_id"])
+    assert deep["truncated"] == shallow["truncated"]

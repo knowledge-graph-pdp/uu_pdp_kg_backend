@@ -67,6 +67,7 @@ class ExploreGraphNode(BaseModel):
     type_label: str
     category: Literal["Kewajiban", "Sanksi", "Hak", "Larangan", "Netral"]
     level: int = Field(ge=0)
+    hidden: int = Field(default=0, ge=0, description="Entitas terkait langsung yang tidak ditampilkan")
 
 
 class ExploreGraphEdge(BaseModel):
@@ -85,6 +86,7 @@ class ExploreGraphTriple(BaseModel):
 class ExploreGraph(BaseModel):
     center: str
     depth: int = Field(ge=1, le=3)
+    truncated: int = Field(default=0, ge=0, description="Entitas yang dipotong karena batas ukuran graf")
     nodes: list[ExploreGraphNode] = Field(default_factory=list)
     edges: list[ExploreGraphEdge] = Field(default_factory=list)
     triples: list[ExploreGraphTriple] = Field(default_factory=list)

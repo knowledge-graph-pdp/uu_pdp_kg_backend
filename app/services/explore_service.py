@@ -154,6 +154,10 @@ MAX_LINKS = 80
 MAX_TRIPLES = 120
 MAX_GRAPH_NODES = 40
 MAX_GRAPH_EDGES = 80
+# Entities that collect many provisions (a chapter, the statute, an actor, a concept...). They are
+# shown, but the graph does not walk through them unless they are the centre: their other members
+# are siblings rather than relations, and expanding them buries the meaningful links.
+HUB_TYPES = frozenset({"Bab", "LegalDocument", "Actor", "Concept", "ConceptScheme", "DataCategory", "Deadline"})
 
 
 def _local(uri: URIRef) -> str:
@@ -507,26 +511,36 @@ class ExploreService:
 
         return "Netral"
 
+    def _hidden_neighbours(self, node: URIRef, shown: dict[URIRef, int]) -> int:
+        """How many directly related entities of this node the graph does not show."""
+        related = {o if s == node else s for s, _, o in self._neighbors(node)}
+        return len(related - shown.keys())
+
     def graph_view(self, identifier: str, depth: int) -> ExploreGraph | None:
         center = self._resolve(identifier)
         if center is None:
             return None
         bounded_depth = min(max(depth, 1), 3)
+        if self._entity(center).type in HUB_TYPES:
+            # A hub's own members are the whole story; a second step would fan out to everything.
+            bounded_depth = 1
         levels: dict[URIRef, int] = {center: 0}
         queue: deque[URIRef] = deque([center])
         edges: dict[tuple[str, str, str], tuple[URIRef, URIRef, URIRef]] = {}
+        cut: set[URIRef] = set()
 
         while queue:
             current = queue.popleft()
             level = levels[current]
             if level >= bounded_depth:
                 continue
+            if current != center and self._entity(current).type in HUB_TYPES:
+                continue
             for s, p, o in self._neighbors(current):
                 new_nodes = [node for node in (s, o) if node not in levels]
-                if len(levels) + len(new_nodes) > MAX_GRAPH_NODES:
+                if len(levels) + len(new_nodes) > MAX_GRAPH_NODES or len(edges) >= MAX_GRAPH_EDGES:
+                    cut.update(new_nodes)
                     continue
-                if len(edges) >= MAX_GRAPH_EDGES:
-                    break
                 for node in new_nodes:
                     levels[node] = level + 1
                     queue.append(node)
@@ -541,6 +555,7 @@ class ExploreService:
                 type_label=entities[node].type_label,
                 category=self._graph_category(node),
                 level=level,
+                hidden=self._hidden_neighbours(node, levels),
             )
             for node, level in levels.items()
         ]
@@ -561,6 +576,7 @@ class ExploreService:
         return ExploreGraph(
             center=str(center),
             depth=bounded_depth,
+            truncated=len(cut - levels.keys()),
             nodes=nodes,
             edges=graph_edges,
             triples=triples,
