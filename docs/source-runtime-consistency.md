@@ -6,7 +6,7 @@ Runtime summaries (`pdp:ringkasan`) remain distinct from extracted original text
 
 [JDIH Kemkomdigi, UU 27/2022](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/crc32/) was consulted for Pasal 13 and 15. Pasal 13(1) covers obtaining/using data in an ordinary or electronically readable format. Pasal 13(2) separately covers sending data to another controller subject to secure communication. Pasal 13(3) delegates further regulation for (2). The old summary conflated (1) and (2); the graph lacked (2) and (3). Norm_13_1 was narrowed, Norm_13_2 and both provisions were added, Pasal 15 exception links now include (2). The portability concept mention moved to (2); controller/data/right summary-derived mentions were added there. Concept counts remain summary annotations, not audited exact source token counts.
 
-QA expected references that cite Pasal_13_ayat_1 for sending data are stale and require review against the new separate (2). Existing unrelated QA gold labels have not been silently rewritten.
+QA content answers in group `isi_Pasal_13_ayat_1` were narrowed to obtaining/using data; reference answers in group `rujuk_Pasal_15_ayat_1` now include Pasal 13(2). These targeted corrections follow the source and graph changes. Unrelated QA gold labels have not been audited or silently rewritten.
 
 ## Current-law limitation
 
