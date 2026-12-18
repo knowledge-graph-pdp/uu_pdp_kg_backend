@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-18",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "note": "Live smoke and behavior record, not independent legal accuracy grading. Refusal outside scope is local guard.",
+  "results": [
+    {
+      "id": "cq1",
+      "question": "Apa kewajiban pengendali ketika terjadi kegagalan pelindungan data pribadi dan berapa tenggatnya?",
+      "status": "answered",
+      "generation_mode": "llm",
+      "fallback_reason": null,
+      "context_ids": [
+        "Pasal_46_ayat_1",
+        "Pasal_46_ayat_3",
+        "Pasal_54_ayat_1",
+        "Pasal_34_ayat_1",
+        "Pasal_47",
+        "Pasal_57_ayat_2",
+        "Pasal_57_ayat_3",
+        "Pasal_46_ayat_2",
+        "Pasal_50_ayat_1",
+        "Pasal_34_ayat_2",
+        "Pasal_30",
+        "Pasal_32"
+      ],
+      "cited_ids": [
+        "Pasal_46_ayat_1",
+        "Pasal_46_ayat_2"
+      ],
+      "source_grounded": "source_grounded",
+      "answer": {
+        "lead": "Berdasarkan UU No. 27 Tahun 2022 Pasal 46 ayat (1), Pengendali Data Pribadi wajib menyampaikan pemberitahuan tertulis kepada Subjek Data Pribadi dan lembaga dalam hal terjadi kegagalan pelindungan data pribadi, paling lambat 3x24 jam.",
+        "highlights": [
+          "UU No. 27 Tahun 2022",
+          "Pasal 46 ayat (1)",
+          "3x24 jam"
+        ],
+        "detail": "Pemberitahuan tersebut harus memuat data yang terungkap, kapan dan bagaimana terungkap, serta upaya penanganan dan pemulihan sebagaimana diatur pada Pasal 46 ayat (2)."
+      },
+      "seconds": 3.94
+    },
+    {
+      "id": "cq2",
+      "question": "Jelaskan rujukan dan pengecualian dalam Pasal 50.",
+      "status": "answered",
+      "generation_mode": "fallback",
+      "fallback_reason": "http",
+      "context_ids": [
+        "Pasal_50",
+        "Pasal_41_ayat_2",
+        "Pasal_50_ayat_1",
+        "Pasal_41_ayat_1",
+        "Pasal_41_ayat_3",
+        "Pasal_30",
+        "Pasal_32",
+        "Pasal_36",
+        "Pasal_42_ayat_1",
+        "Pasal_43_ayat_1",
+        "Pasal_44_ayat_1",
+        "Pasal_45"
+      ],
+      "cited_ids": [
+        "Pasal_50"
+      ],
+      "source_grounded": "source_grounded",
+      "answer": {
+        "lead": "Berdasarkan Pasal 50 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (teks sumber asli): Kewajiban Pengendali Data Pribadi sebagaimana dimaksud dalam Pasal 30, Pasal 32, Pasal 36, Pasal 42, Pasal 43 ayat (1) huruf a sampai dengan huruf c, Pasal 44 ayat (1) huruf b, Pasal 45, dan Pasal 46 ayat (1) huruf a, dikecualikan untuk: kepentingan pertahanan dan keamanan nasional; kepentingan proses penegakan hukum; kepentingan umum dalam rangka penyelenggaraan negara; atau kepentingan pengawasan sektor jasa keuangan, moneter, sistem pembayaran, dan stabilitas sistem keuangan yang dilakukan dalam rangka penyelenggaraan negara. Pengecualian sebagaimana dimaksud pada ayat (1) dilaksanakan hanya dalam rangka pelaksanaan ketentuan Undang-Undang.",
+        "highlights": [
+          "UU No. 27 Tahun 2022",
+          "Pasal 50"
+        ],
+        "detail": "Tidak ada ketentuan terkait yang tercatat pada graf."
+      },
+      "seconds": 2.46
+    },
+    {
+      "id": "cq3",
+      "question": "Jelaskan perbedaan data pribadi umum dan spesifik menurut Pasal 4.",
+      "status": "answered",
+      "generation_mode": "llm",
+      "fallback_reason": null,
+      "context_ids": [
+        "Pasal_4",
+        "Pasal_4_ayat_1",
+        "Pasal_4_ayat_2",
+        "Pasal_4_ayat_3",
+        "Pasal_22_ayat_4",
+        "Pasal_53_ayat_1",
+        "Pasal_22_ayat_1",
+        "Pasal_22_ayat_5",
+        "Pasal_57_ayat_2",
+        "Pasal_57_ayat_3"
+      ],
+      "cited_ids": [
+        "Pasal_4",
+        "Pasal_4_ayat_2",
+        "Pasal_4_ayat_3",
+        "Pasal_4_ayat_1"
+      ],
+      "source_grounded": "source_grounded",
+      "answer": {
+        "lead": "Berdasarkan UU No. 27 Tahun 2022 Pasal 4, Data Pribadi dibagi menjadi dua kategori, yaitu Data Pribadi yang bersifat spesifik dan Data Pribadi yang bersifat umum.",
+        "highlights": [
+          "UU No. 27 Tahun 2022",
+          "Pasal 4",
+          "Data Pribadi yang bersifat spesifik"
+        ],
+        "detail": "Data Pribadi yang bersifat spesifik meliputi data kesehatan, biometrik, genetika, catatan kejahatan, data anak, data keuangan pribadi, dan data lain sesuai peraturan, sedangkan Data Pribadi yang bersifat umum mencakup nama lengkap, jenis kelamin, kewarganegaraan, agama, status perkawinan, serta data yang dikombinasikan untuk mengidentifikasi seseorang."
+      },
+      "seconds": 2.39
+    },
+    {
+      "id": "cq4",
+      "question": "Jelaskan kewajiban Prosesor Data Pribadi menurut Pasal 52 dan kaitannya dengan keamanan.",
+      "status": "answered",
+      "generation_mode": "llm",
+      "fallback_reason": null,
+      "context_ids": [
+        "Pasal_52",
+        "Pasal_13_ayat_2",
+        "Pasal_1",
+        "Pasal_35",
+        "Pasal_53_ayat_1",
+        "Pasal_57_ayat_2",
+        "Pasal_57_ayat_3",
+        "Pasal_13_ayat_1",
+        "Pasal_13_ayat_3",
+        "Pasal_15_ayat_1",
+        "Pasal_29",
+        "Pasal_31"
+      ],
+      "cited_ids": [
+        "Pasal_52",
+        "Pasal_35",
+        "Pasal_29",
+        "Pasal_31"
+      ],
+      "source_grounded": "source_grounded",
+      "answer": {
+        "lead": "Berdasarkan UU No. 27 Tahun 2022 Pasal 52, Prosesor Data Pribadi wajib mematuhi semua kewajiban yang ditetapkan bagi Pengendali Data Pribadi pada Pasal 29, 31, 35, 36, 37, 38, dan 39, termasuk kewajiban keamanan data sebagaimana diatur dalam Pasal 35.",
+        "highlights": [
+          "UU No. 27 Tahun 2022",
+          "Pasal 52",
+          "Pasal 35"
+        ],
+        "detail": "Pasal 35 mengharuskan Pengendali (dan kini Prosesor) menyusun serta menerapkan langkah teknis operasional untuk melindungi Data Pribadi dan menentukan tingkat keamanan sesuai sifat dan risiko data. Selain itu, Pasal 29 menuntut verifikasi akurasi data, dan Pasal 31 mengharuskan pencatatan seluruh kegiatan pemrosesan."
+      },
+      "seconds": 2.27
+    },
+    {
+      "id": "cq5",
+      "question": "Sebuah perusahaan memproses data pribadi anak. Apa kewajiban yang relevan?",
+      "status": "answered",
+      "generation_mode": "llm",
+      "fallback_reason": null,
+      "context_ids": [
+        "Pasal_25_ayat_1",
+        "Pasal_70_ayat_4",
+        "Pasal_25_ayat_2",
+        "Pasal_4_ayat_2",
+        "Pasal_20_ayat_1",
+        "Pasal_70_ayat_1",
+        "Pasal_70_ayat_2",
+        "Pasal_70_ayat_3",
+        "Pasal_4_ayat_1",
+        "Pasal_4_ayat_3",
+        "Pasal_57_ayat_2",
+        "Pasal_57_ayat_3"
+      ],
+      "cited_ids": [
+        "Pasal_25_ayat_1",
+        "Pasal_25_ayat_2",
+        "Pasal_20_ayat_1"
+      ],
+      "source_grounded": "source_grounded",
+      "answer": {
+        "lead": "Berdasarkan UU No. 27 Tahun 2022 Pasal 25 ayat (1) pemrosesan data pribadi anak harus diselenggarakan secara khusus, dan Pasal 25 ayat (2) wajib mendapat persetujuan dari orang tua atau wali anak.",
+        "highlights": [
+          "UU No. 27 Tahun 2022",
+          "Pasal 25 ayat (1)",
+          "Pasal 25 ayat (2)"
+        ],
+        "detail": "Pengendali Data Pribadi (perusahaan) harus memastikan pemrosesan data anak dilakukan dengan prosedur khusus serta memperoleh persetujuan orang tua atau wali sesuai ketentuan peraturan perundang‑undangan, serta tetap harus memiliki dasar pemrosesan sebagaimana diatur dalam Pasal 20 ayat (1)."
+      },
+      "seconds": 3.92
+    },
+    {
+      "id": "refusal",
+      "question": "Bagaimana aturan hak cipta lagu?",
+      "status": "refused",
+      "generation_mode": "extractive",
+      "fallback_reason": null,
+      "context_ids": [],
+      "cited_ids": [],
+      "source_grounded": "graph_only",
+      "answer": null,
+      "seconds": 0.0
+    }
+  ]
+}
