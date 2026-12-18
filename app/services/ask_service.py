@@ -8,7 +8,7 @@ from app.services.answer_builder import build_answer
 from app.services.context import build_context
 from app.services.graph_store import GraphStore
 from app.services.llm_answerer import LLMAnswerer
-from app.services.llm_client import LLMClient, LLMError, llm_deadline
+from app.services.llm_client import LLMClient, LLMError, llm_deadline, observe_llm_requests
 from app.services.retriever import Retriever
 from app.services.sparql_planner import SparqlPlanner
 from app.services.store import get_store
@@ -79,14 +79,19 @@ class HybridEngine:
         self.budget_seconds = budget_seconds
 
     def answer(self, question: str) -> AskResponse:
+        self_context: list[str] = []
         try:
             with llm_deadline(self.budget_seconds):
-                return self._answer_with_llm(question)
+                return self._answer_with_llm(question, self_context)
         except LLMError as error:
-            logger.warning("LLM gagal (%s): %s; memakai mesin ekstraktif", error.kind, error.message)
-            return self.extractive.answer(question)
+            reason = error.kind if error.kind in {"http", "timeout", "network", "parse", "validation"} else "unavailable"
+            logger.warning("LLM gagal (%s); memakai mesin ekstraktif", reason)
+            return self.extractive.answer(question).model_copy(update={
+                "generation_mode": "fallback", "fallback_reason": reason,
+                "context_ids": self_context,
+            })
 
-    def _answer_with_llm(self, question: str) -> AskResponse:
+    def _answer_with_llm(self, question: str, sent_context: list[str]) -> AskResponse:
         base = self.extractive
         store = base.store
         if base.retriever.is_out_of_scope(question):
@@ -108,9 +113,14 @@ class HybridEngine:
             return base.refuse(question)
 
         context, allowed = build_context(store, seeds, settings.LLM_MAX_CONTEXT_PROVISIONS)
-        data = self.answerer.ask(question, context)
+        def record_context() -> None:
+            if not sent_context:
+                sent_context.extend(allowed)
+
+        with observe_llm_requests(record_context):
+            data = self.answerer.ask(question, context)
         if data["status"] != "answered":
-            return base.refuse(question)
+            return base.refuse(question).model_copy(update={"generation_mode": "llm", "context_ids": allowed})
 
         valid = [
             i
@@ -127,10 +137,10 @@ class HybridEngine:
         ]
         others = cited_others or store.siblings(primary)
         draft = build_answer(store, question, primary, others)
-        composed = self.answerer.compose(draft, data, allowed)
+        composed = self.answerer.compose(draft, data, allowed, context)
         if composed is None:
             return base.refuse(question)
-        return composed
+        return composed.model_copy(update={"generation_mode": "llm", "context_ids": allowed})
 
 
 @lru_cache

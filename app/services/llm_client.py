@@ -1,7 +1,7 @@
 import json
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
@@ -23,6 +23,18 @@ MIN_CALL_SECONDS = 1.0
 # later, so these statuses are retried after a short pause while the total budget allows.
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 RETRY_DELAYS = (0.6, 1.2)
+
+_request_observer: ContextVar[Callable[[], None] | None] = ContextVar("llm_request_observer", default=None)
+
+
+@contextmanager
+def observe_llm_requests(callback: Callable[[], None]) -> Iterator[None]:
+    token = _request_observer.set(callback)
+    try:
+        yield
+    finally:
+        _request_observer.reset(token)
+
 
 _deadline: ContextVar[float | None] = ContextVar("llm_deadline", default=None)
 
@@ -86,11 +98,15 @@ class LLMClient:
 
     def _post(self, payload: dict[str, Any]) -> httpx.Response:
         try:
+            timeout = self._timeout()
+            observer = _request_observer.get()
+            if observer is not None:
+                observer()
             return self.client.post(
                 f"{self.base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json=payload,
-                timeout=self._timeout(),
+                timeout=timeout,
             )
         except httpx.TimeoutException as error:
             raise LLMError("timeout", "Layanan LLM tidak merespons tepat waktu.") from error
@@ -102,6 +118,8 @@ class LLMClient:
         return deadline is None or deadline - time.monotonic() - delay >= MIN_CALL_SECONDS
 
     def _parse_json(self, content: str) -> dict[str, Any]:
+        if not isinstance(content, str):
+            raise LLMError("parse", "Konten respons LLM bukan teks.")
         text = content.strip()
         fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)
         if fenced:

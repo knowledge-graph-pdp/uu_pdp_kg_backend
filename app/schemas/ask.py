@@ -53,7 +53,25 @@ class QuickAction(BaseModel):
     text: str
 
 
+class SourceEvidence(BaseModel):
+    id: str
+    label: str
+    source_text: str | None = None
+    source_url: str | None = None
+    source_document_sha256: str | None = None
+    source_page: int | None = None
+    # Independent legal verification is separate from source provenance.
+    verified: bool = False
+    provenance_status: str = "unverified"
+
+
 class AskResponse(BaseModel):
+    generation_mode: Literal["llm", "extractive", "fallback"] = "extractive"
+    fallback_reason: Literal["http", "timeout", "network", "parse", "validation", "unavailable"] | None = None
+    context_ids: list[str] = Field(default_factory=list)
+    cited_ids: list[str] = Field(default_factory=list)
+    verification_status: Literal["source_grounded", "graph_only", "unverified"] = "graph_only"
+    source_evidence: list[SourceEvidence] = Field(default_factory=list)
     status: Literal["answered", "refused"]
     question: str
     message: str | None = None

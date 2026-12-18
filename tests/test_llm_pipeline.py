@@ -69,7 +69,7 @@ def test_answer_uses_llm_text_and_graph_facts():
     assert response.answer.highlights == ["UU No. 27 Tahun 2022", "3x24 jam"]
     labels = [b.label for b in response.legal_basis]
     assert labels[:2] == ["Pasal 46 ayat (1)", "Pasal 46 ayat (2)"]
-    assert any(b.kind == "sanksi" for b in response.legal_basis)
+    assert len(response.legal_basis) == len(GOOD["cited_ids"])  # no uncited legal basis
     assert response.norm_summary[0].value == "Kewajiban"
 
 

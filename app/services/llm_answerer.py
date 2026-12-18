@@ -2,6 +2,7 @@ import re
 from typing import Any
 
 from app.schemas.ask import AnswerText, AskResponse, LegalBasis
+from app.services.answer_builder import source_evidence
 from app.services.graph_store import GraphStore
 from app.services.llm_client import LLMClient, LLMError
 
@@ -64,6 +65,7 @@ class LLMAnswerer:
         base: AskResponse,
         data: dict[str, Any],
         allowed: list[str],
+        context: str = "",
     ) -> AskResponse | None:
         if data["status"] != "answered":
             return None
@@ -71,24 +73,41 @@ class LLMAnswerer:
         detail = data["detail"]
         if not lead:
             raise LLMError("parse", "Jawaban LLM tidak memuat teks.")
-        cited = list(
-            dict.fromkeys(
-                i for i in data["cited_ids"] if i in allowed and self.store.provisions[i].kind != "huruf"
-            )
-        )[:4]
-        numbers = {str(self.store.provisions[i].number) for i in allowed}
-        if any(n not in numbers for n in PASAL_REF.findall(f"{lead} {detail}")):
-            return base
+        cited = list(dict.fromkeys(data["cited_ids"]))
+        primary = data["primary_id"]
+        if (not cited or len(cited) > 4 or primary not in cited
+                or any(i not in allowed or self.store.provisions[i].kind == "huruf" for i in cited)):
+            raise LLMError("validation", "Sitasi jawaban tidak sesuai konteks.")
+        cited_context = "\n".join(
+            line for line in context.splitlines()
+            if any(line.startswith(f"[{ident}]") for ident in cited)
+        )
+        # The fixed statute identifier is permitted; all other numeric tokens must
+        # occur in the cited context, rather than an unrelated retrieved passage.
+        answer_text = re.sub(r"UU No\. 27 Tahun 2022", "", f"{lead} {detail}")
+        numeric_context = re.sub(r"https?://\S+|\[[^\]]+\]", "", cited_context)
+        numbers = set(re.findall(r"\d+", numeric_context))
+        if any(n not in numbers for n in re.findall(r"\d+", answer_text)):
+            raise LLMError("validation", "Angka jawaban tidak sesuai konteks yang disitasi.")
+        article_numbers = {str(self.store.provisions[i].number) for i in cited}
+        if any(n not in article_numbers for n in PASAL_REF.findall(answer_text)):
+            raise LLMError("validation", "Pasal jawaban tidak sesuai sitasi.")
         highlights = [h for h in data["highlights"] if h in lead][:3]
         legal_basis = [LegalBasis(label=self.store.provisions[i].label, kind="pasal") for i in cited]
-        sanction = [b for b in base.legal_basis if b.kind == "sanksi"]
+        evidence = [source_evidence(self.store.provisions[i]) for i in cited]
+        grounding = "source_grounded" if len(evidence) == len(cited) and all(
+            e.source_text and e.source_url and e.source_document_sha256 for e in evidence
+        ) else "graph_only"
         return base.model_copy(
             update={
                 "answer": AnswerText(
                     lead=lead,
                     highlights=highlights,
-                    detail=detail or base.answer.detail,
+                    detail=detail,
                 ),
-                "legal_basis": (legal_basis or [b for b in base.legal_basis if b.kind == "pasal"]) + sanction,
+                "legal_basis": legal_basis,
+                "cited_ids": cited,
+                "source_evidence": evidence,
+                "verification_status": grounding,
             }
         )
