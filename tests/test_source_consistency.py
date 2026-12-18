@@ -51,7 +51,7 @@ def test_answer_evidence_is_explicitly_graph_only_for_legacy_graph():
     from app.services.answer_builder import build_answer
     store = GraphStore(DATA / 'pdp_graph.ttl', load_sources=False)
     response = build_answer(store, 'Apa hak portabilitas?', store.provisions['Pasal_13_ayat_2'], [])
-    assert response.cited_ids == ['Pasal_13_ayat_2']
+    assert response.cited_ids == ['Pasal_13_ayat_2', 'Pasal_15_ayat_1']
     assert response.source_evidence[0].verified is False
     assert response.source_evidence[0].source_text is None
     assert response.verification_status == 'graph_only'
@@ -96,3 +96,26 @@ def test_explicit_source_only_ayat_returns_original_text():
     assert store.provisions['Pasal_53_ayat_2'].source_text in response.answer.lead
     assert 'teks sumber asli' in response.answer.lead
     assert response.source_evidence[0].verified is False
+
+
+def test_extractive_evidence_includes_emitted_exception():
+    from app.services.answer_builder import build_answer
+    store = GraphStore(DATA / 'pdp_graph.ttl')
+    response = build_answer(store, 'Apa hak mengirimkan data?', store.provisions['Pasal_13_ayat_2'], [])
+    assert 'Pasal 15' in response.answer.detail
+    assert response.cited_ids == ['Pasal_13_ayat_2', 'Pasal_15_ayat_1']
+    assert [e.id for e in response.source_evidence] == response.cited_ids
+    assert response.verification_status == 'source_grounded'
+
+
+def test_article_page_range_preserves_separate_pdf_provenance():
+    from app.services.answer_builder import source_evidence
+    store = GraphStore(DATA / 'pdp_graph.ttl')
+    evidence = source_evidence(store.provisions['Pasal_12_ayat_2'])
+    assert evidence.source_pages == [6, 7]
+    assert evidence.page_scope == 'containing_article'
+    assert evidence.source_page == 6
+    assert evidence.page_evidence_url == 'https://jdih.komdigi.go.id/produk_hukum/unduh/id/832/t/undangundang%2Bnomor%2B27%2Btahun%2B2022'
+    assert evidence.page_evidence_url != evidence.source_url
+    assert len(evidence.page_evidence_sha256) == 64
+    assert evidence.page_evidence_sha256 != evidence.source_document_sha256

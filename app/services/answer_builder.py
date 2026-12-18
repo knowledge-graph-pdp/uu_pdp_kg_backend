@@ -160,7 +160,8 @@ def build_answer(
         legal_basis.append(LegalBasis(label=f"Sanksi: {sanction_provision.label}", kind="sanksi"))
     graph = _graph(store, primary)
     cited = list(dict.fromkeys([primary.id] + [p.id for p in others[:2]] +
-                              [p.id for p in store.sanctions_for(primary)[:1]]))
+                              [p.id for p in store.sanctions_for(primary)[:1]] +
+                              [p.id for p in store.exceptions_for(primary)[:3]]))
     evidence = [source_evidence(store.provisions[ident]) for ident in cited]
     return AskResponse(
         status="answered",
@@ -189,5 +190,8 @@ def source_evidence(provision: Provision) -> SourceEvidence:
         source_url=provision.source_url,
         source_document_sha256=provision.source_document_sha256,
         source_page=provision.source_page, verified=provision.verified,
+        source_pages=provision.source_pages, page_scope=provision.page_scope,
+        page_evidence_url=provision.page_evidence_url,
+        page_evidence_sha256=provision.page_evidence_sha256,
         provenance_status="source_extracted" if provision.has_source_evidence else "summary_only",
     )

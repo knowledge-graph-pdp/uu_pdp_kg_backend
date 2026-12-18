@@ -70,6 +70,10 @@ class Provision:
     source_url: str | None = None
     source_document_sha256: str | None = None
     source_page: int | None = None
+    source_pages: list[int] = field(default_factory=list)
+    page_scope: str | None = None
+    page_evidence_url: str | None = None
+    page_evidence_sha256: str | None = None
     verified: bool = False
 
     @property
@@ -123,6 +127,8 @@ class GraphStore:
                 huruf = match.group(3)
                 source = graph.value(subject, PROV.wasDerivedFrom)
                 source_url = graph.value(source, DCTERMS.source) if source else None
+                page_evidence = graph.value(subject, PDP.pageEvidence)
+                page_url = graph.value(page_evidence, DCTERMS.source) if page_evidence else None
                 pages = sorted(int(p) for p in graph.objects(subject, PDP.sourcePage) if str(p).isdigit())
                 self.provisions[ident] = Provision(
                     id=ident,
@@ -136,6 +142,10 @@ class GraphStore:
                     source_url=str(source_url) if source_url else None,
                     source_document_sha256=_text(graph, source, PDP.sha256) or None if source else None,
                     source_page=pages[0] if pages else None,
+                    source_pages=pages,
+                    page_scope=_text(graph, subject, PDP.pageScope) or None,
+                    page_evidence_url=str(page_url) if page_url else None,
+                    page_evidence_sha256=(_text(graph, page_evidence, PDP.sha256) or None) if page_evidence else None,
                     verified=graph.value(subject, PDP.verified) == Literal(True),
                 )
 

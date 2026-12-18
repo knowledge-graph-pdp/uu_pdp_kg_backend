@@ -26,3 +26,5 @@ From the backend directory:
 The report exposes dangling RDF links before GraphStore runtime filtering hides them, and missing provision IDs relative to a supplied source artifact. A nonzero exit means one of these structural checks failed; zero never means legal verification. The source path must match the actual pipeline artifact path.
 
 The default `pdp_graph.ttl` runtime loads its `generated/uu_27_2022.ttl` sidecar automatically, preserving summaries while adding original-text structure. Custom fixture graph filenames do not implicitly load it. `GraphStore(..., load_sources=False)` and the validation report inspect the legacy graph in isolation so missing source units remain visible.
+
+Responses preserve the full `source_pages` range and `page_scope`; `source_page` remains the first page for compatibility. `page_evidence_url` and `page_evidence_sha256` identify the PDF that supplies page locations, separately from HTML transcription provenance. `containing_article` locates the entire article and does not claim precise ayat alignment. Extractive `cited_ids` and evidence also include every exception provision named in answer detail (up to three).

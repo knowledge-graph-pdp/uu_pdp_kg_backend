@@ -60,6 +60,10 @@ class SourceEvidence(BaseModel):
     source_url: str | None = None
     source_document_sha256: str | None = None
     source_page: int | None = None
+    source_pages: list[int] = Field(default_factory=list)
+    page_scope: str | None = None
+    page_evidence_url: str | None = None
+    page_evidence_sha256: str | None = None
     # Independent legal verification is separate from source provenance.
     verified: bool = False
     provenance_status: str = "unverified"
