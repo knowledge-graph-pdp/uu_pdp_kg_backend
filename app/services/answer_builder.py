@@ -41,9 +41,11 @@ def _attached_sanction(store: GraphStore, question: str, provision: Provision) -
 
 
 def _lead(provision: Provision, sanction: tuple[Provision, str] | None = None) -> tuple[str, list[str]]:
-    lead = f"Berdasarkan {provision.label} {DOCUMENT} tentang Pelindungan Data Pribadi: {provision.summary}"
+    text = provision.summary or provision.source_text or ""
+    source_label = " (teks sumber asli)" if not provision.summary and provision.source_text else ""
+    lead = f"Berdasarkan {provision.label} {DOCUMENT} tentang Pelindungan Data Pribadi{source_label}: {text}"
     highlights = [DOCUMENT, provision.label]
-    match = DEADLINE_PATTERN.search(provision.summary)
+    match = DEADLINE_PATTERN.search(text)
     if match:
         highlights.append(match.group(0))
     if sanction is not None:
@@ -58,7 +60,8 @@ def _detail(
 ) -> str:
     lines: list[str] = []
     for item in others[:2]:
-        lines.append(f"{item.label}: {item.summary}")
+        source_label = " (teks sumber asli)" if not item.summary and item.source_text else ""
+        lines.append(f"{item.label}{source_label}: {item.summary or item.source_text or ''}")
     exceptions = store.exceptions_for(provision)
     if exceptions:
         names = ", ".join(e.label for e in exceptions[:3])

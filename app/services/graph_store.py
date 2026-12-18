@@ -86,10 +86,20 @@ def _text(graph: Graph, subject: URIRef, predicate: URIRef) -> str:
     return str(value) if isinstance(value, Literal) else ""
 
 
+def load_source_overlay(graph: Graph, graph_path: Path, source_path: Path | None = None) -> None:
+    """Load the original-law sidecar; explicit custom graphs stay isolated by default."""
+    if source_path is None and graph_path.name == "pdp_graph.ttl":
+        source_path = graph_path.parent / "generated" / "uu_27_2022.ttl"
+    if source_path is not None and source_path.exists():
+        graph.parse(source_path, format="turtle")
+
+
 class GraphStore:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, source_path: Path | None = None, *, load_sources: bool = True) -> None:
         graph = Graph()
         graph.parse(path, format="turtle")
+        if load_sources:
+            load_source_overlay(graph, path, source_path)
         self.graph = graph
         self.provisions: dict[str, Provision] = {}
         self.norms: dict[str, Norm] = {}

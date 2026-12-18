@@ -20,7 +20,9 @@ From the backend directory:
 .venv/bin/pytest tests/test_source_consistency.py -q
 .venv/bin/python -m app.services.source_consistency
 # Compare a separately generated source RDF without merging it into the graph:
-.venv/bin/python -m app.services.source_consistency --source data/generated/pdp_source.ttl
+.venv/bin/python -m app.services.source_consistency --source data/generated/uu_27_2022.ttl
 ```
 
 The report exposes dangling RDF links before GraphStore runtime filtering hides them, and missing provision IDs relative to a supplied source artifact. A nonzero exit means one of these structural checks failed; zero never means legal verification. The source path must match the actual pipeline artifact path.
+
+The default `pdp_graph.ttl` runtime loads its `generated/uu_27_2022.ttl` sidecar automatically, preserving summaries while adding original-text structure. Custom fixture graph filenames do not implicitly load it. `GraphStore(..., load_sources=False)` and the validation report inspect the legacy graph in isolation so missing source units remain visible.

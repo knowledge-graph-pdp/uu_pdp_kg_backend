@@ -7,7 +7,7 @@ from app.services.graph_store import GraphStore
 
 
 def report(graph_path: Path, source_path: Path | None = None) -> dict:
-    store = GraphStore(graph_path)
+    store = GraphStore(graph_path, load_sources=False)
     concepts = graph_path.with_name('pdp_concepts.ttl')
     if concepts.exists():
         store.graph.parse(concepts, format='turtle')

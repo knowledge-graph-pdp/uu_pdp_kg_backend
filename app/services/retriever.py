@@ -63,14 +63,14 @@ class Retriever:
                 ident += f"_huruf_{huruf.lower()}"
                 label += f" huruf {huruf.lower()}"
             provision = self.store.provisions.get(ident)
-            if provision is not None and provision.summary:
+            if provision is not None and (provision.summary or provision.source_text):
                 found.append(provision)
                 continue
             if provision is not None and provision.parts:
                 children = [
                     self.store.provisions[p]
                     for p in provision.parts
-                    if self.store.provisions[p].summary
+                    if self.store.provisions[p].summary or self.store.provisions[p].source_text
                 ]
                 if children:
                     found.extend(children)

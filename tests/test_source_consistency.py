@@ -49,7 +49,7 @@ d:source dcterms:source <https://official.example/law.pdf> ; pdp:sha256 "abc" .'
 
 def test_answer_evidence_is_explicitly_graph_only_for_legacy_graph():
     from app.services.answer_builder import build_answer
-    store = GraphStore(DATA / 'pdp_graph.ttl')
+    store = GraphStore(DATA / 'pdp_graph.ttl', load_sources=False)
     response = build_answer(store, 'Apa hak portabilitas?', store.provisions['Pasal_13_ayat_2'], [])
     assert response.cited_ids == ['Pasal_13_ayat_2']
     assert response.source_evidence[0].verified is False
@@ -62,3 +62,37 @@ def test_non_sanction_question_still_includes_consequence_in_detail():
     store = GraphStore(DATA / 'pdp_graph.ttl')
     response = build_answer(store, 'Apa kewajiban menjaga kerahasiaan?', store.provisions['Pasal_36'], [])
     assert 'Konsekuensi:' in response.answer.detail
+
+
+def test_default_graph_loads_generated_original_text_without_overwriting_summary():
+    store = GraphStore(DATA / 'pdp_graph.ttl')
+    provision = store.provisions['Pasal_13_ayat_2']
+    assert provision.source_text.startswith('Subjek Data Pribadi berhak menggunakan dan mengirimkan')
+    assert provision.source_url.startswith('https://jdih.komdigi.go.id/')
+    assert len(provision.source_document_sha256) == 64
+    assert provision.source_page == 7
+    assert provision.verified is False
+    assert provision.summary.startswith('Hak menggunakan')
+    assert 'Pasal_53_ayat_2' in store.provisions
+
+def test_query_and_explore_include_generated_source():
+    from app.services.explore_service import ExploreService
+    from app.services.query_worker import evaluate
+    from app.core.config import settings
+    service=ExploreService(settings.GRAPH_PATH,settings.CONCEPTS_PATH)
+    detail=service.detail('Pasal_13_ayat_3')
+    assert detail is not None
+    assert any(t.predicate.endswith('fullText') for t in detail.triples)
+    result=evaluate('PREFIX pdp: <https://pdp-graph.example.org/ontology#> SELECT ?text WHERE { <https://pdp-graph.example.org/data/Pasal_13_ayat_3> pdp:fullText ?text }',settings.GRAPH_PATH,settings.CONCEPTS_PATH)
+    assert result['returned_rows']==1
+
+
+def test_explicit_source_only_ayat_returns_original_text():
+    from app.services.ask_service import AskEngine
+    from app.services.retriever import Retriever
+    store = GraphStore(DATA / 'pdp_graph.ttl')
+    response = AskEngine(store, Retriever(store)).answer('Apa isi Pasal 53 ayat (2)?')
+    assert response.status == 'answered'
+    assert store.provisions['Pasal_53_ayat_2'].source_text in response.answer.lead
+    assert 'teks sumber asli' in response.answer.lead
+    assert response.source_evidence[0].verified is False
