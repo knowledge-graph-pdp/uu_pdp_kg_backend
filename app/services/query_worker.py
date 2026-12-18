@@ -32,7 +32,9 @@ def evaluate(query, graph_path, concepts_path, enrichment_path=None):
     for node in walk(prepared.algebra):
         if node.name in {'ServiceGraphPattern', 'DatasetClause'} or node.get('datasetClause') and 'datasetClause' in node:
             return {'error': 'invalid_query', 'message': 'SERVICE dan FROM tidak diizinkan; gunakan dataset lokal.'}
+    from app.services.graph_store import load_source_overlay
     graph = Graph().parse(graph_path, format='turtle')
+    load_source_overlay(graph, graph_path)
     graph.parse(concepts_path, format='turtle')
     from app.services.enrichment import load_enrichment
     graph += load_enrichment(enrichment_path)

@@ -19,7 +19,7 @@ from app.schemas.explore import (
     ExploreMention,
     ExploreTriple,
 )
-from app.services.graph_store import D, PDP
+from app.services.graph_store import D, PDP, load_source_overlay
 from app.services.enrichment import load_enrichment
 
 TYPE_PRIORITY = (
@@ -172,6 +172,7 @@ class ExploreService:
     def __init__(self, graph_path: Path, concepts_path: Path, enrichment_path: Path | None = None) -> None:
         graph = Graph()
         graph.parse(graph_path, format="turtle")
+        load_source_overlay(graph, graph_path)
         graph.parse(concepts_path, format="turtle")
         self.enrichment = load_enrichment(enrichment_path)
         graph += self.enrichment
