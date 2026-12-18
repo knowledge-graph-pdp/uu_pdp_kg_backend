@@ -8,6 +8,7 @@ from rdflib.namespace import DCTERMS
 
 PDP = Namespace("https://pdp-graph.example.org/ontology#")
 D = Namespace("https://pdp-graph.example.org/data/")
+PROV = Namespace("http://www.w3.org/ns/prov#")
 
 NORM_LINKS = (
     PDP.establishesNorm,
@@ -65,6 +66,15 @@ class Provision:
     referred_by: list[str] = field(default_factory=list)
     parts: list[str] = field(default_factory=list)
     parent: str | None = None
+    source_text: str | None = None
+    source_url: str | None = None
+    source_document_sha256: str | None = None
+    source_page: int | None = None
+    verified: bool = False
+
+    @property
+    def has_source_evidence(self) -> bool:
+        return bool(self.source_text and self.source_url and self.source_document_sha256)
 
 
 def _local(uri: URIRef) -> str:
@@ -101,6 +111,9 @@ class GraphStore:
                 number = int(match.group(1))
                 ayat = int(match.group(2)) if match.group(2) else None
                 huruf = match.group(3)
+                source = graph.value(subject, PROV.wasDerivedFrom)
+                source_url = graph.value(source, DCTERMS.source) if source else None
+                pages = sorted(int(p) for p in graph.objects(subject, PDP.sourcePage) if str(p).isdigit())
                 self.provisions[ident] = Provision(
                     id=ident,
                     kind=kind,
@@ -109,6 +122,11 @@ class GraphStore:
                     number=number,
                     ayat=ayat,
                     huruf=huruf,
+                    source_text=_text(graph, subject, PDP.fullText) or None,
+                    source_url=str(source_url) if source_url else None,
+                    source_document_sha256=_text(graph, source, PDP.sha256) or None if source else None,
+                    source_page=pages[0] if pages else None,
+                    verified=graph.value(subject, PDP.verified) == Literal(True),
                 )
 
     def _load_norms(self) -> None:

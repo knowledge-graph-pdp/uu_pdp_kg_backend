@@ -12,6 +12,10 @@ def _facts(store: GraphStore, provision: Provision) -> str:
         if norm.deadline:
             parts.append(f"tenggat: {norm.deadline}")
     parts.append(f"ringkasan: {provision.summary}")
+    if provision.source_text:
+        parts.append(f"teks sumber: {provision.source_text}")
+        parts.append(f"sumber: {provision.source_url or 'tidak tercatat'}")
+    parts.append("verifikasi hukum: " + ("terverifikasi" if provision.verified else "belum terverifikasi"))
     sanctions = store.sanctions_for(provision)
     if sanctions:
         parts.append("sanksi pada: " + ", ".join(f"{s.label} ({s.id})" for s in sanctions[:3]))
@@ -26,7 +30,7 @@ def build_context(store: GraphStore, seeds: list[str], limit: int) -> tuple[str,
 
     def add(ident: str) -> None:
         provision = store.provisions.get(ident)
-        if provision is None or not provision.summary or ident in ordered:
+        if provision is None or not (provision.summary or provision.source_text) or ident in ordered:
             return
         ordered.append(ident)
 

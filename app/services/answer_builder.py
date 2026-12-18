@@ -10,6 +10,7 @@ from app.schemas.ask import (
     LegalBasis,
     NormRow,
     QuickAction,
+    SourceEvidence,
 )
 from app.services.graph_store import GraphStore, Provision
 
@@ -155,9 +156,15 @@ def build_answer(
     for sanction in store.sanctions_for(primary)[:1]:
         legal_basis.append(LegalBasis(label=f"Sanksi: {sanction.label}", kind="sanksi"))
     graph = _graph(store, primary)
+    cited = list(dict.fromkeys([primary.id] + [p.id for p in others[:2]] +
+                              [p.id for p in store.sanctions_for(primary)[:1]]))
+    evidence = [source_evidence(store.provisions[ident]) for ident in cited]
     return AskResponse(
         status="answered",
         question=question,
+        cited_ids=cited,
+        source_evidence=evidence,
+        verification_status="source_grounded" if all(store.provisions[i].has_source_evidence for i in cited) else "graph_only",
         answer=AnswerText(
             lead=lead,
             highlights=highlights,
@@ -169,4 +176,15 @@ def build_answer(
         graph_link=_graph_link(store, primary, graph),
         adjustment_note=store.adjustment_note(),
         quick_action=_quick_action(store, primary),
+    )
+
+
+def source_evidence(provision: Provision) -> SourceEvidence:
+    """Expose recorded source provenance separately from legal verification."""
+    return SourceEvidence(
+        id=provision.id, label=provision.label, source_text=provision.source_text,
+        source_url=provision.source_url,
+        source_document_sha256=provision.source_document_sha256,
+        source_page=provision.source_page, verified=provision.verified,
+        provenance_status="source_extracted" if provision.has_source_evidence else "summary_only",
     )
