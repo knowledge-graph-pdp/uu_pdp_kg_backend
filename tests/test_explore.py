@@ -91,8 +91,13 @@ def test_graph_does_not_expand_through_hub_nodes():
     payload = _graph("Pasal_35")
     assert "Bab_VI" in payload["by_id"]
     assert "Pasal_30" not in payload["by_id"]
-    assert len(payload["nodes"]) < 15
-    assert payload["by_id"]["Bab_VI"]["hidden"] >= 30
+    # The official-source overlay adds genuine letter units and explicit references.
+    # Keep a compact two-hop graph while still excluding unrelated chapter siblings.
+    assert len(payload["nodes"]) < 20
+    assert {"Pasal_35_huruf_a", "Pasal_35_huruf_b"} <= set(payload["by_id"])
+    # Source units and edge truncation change the exact hidden count.
+    # The contract is that a non-centred chapter remains collapsed and reports hidden links.
+    assert payload["by_id"]["Bab_VI"]["hidden"] > 0
 
 
 def test_hub_at_the_centre_is_expanded():

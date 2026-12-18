@@ -82,3 +82,16 @@ def test_budget_before_request_has_no_sent_context():
     assert response.generation_mode == "fallback"
     assert response.fallback_reason == "timeout"
     assert response.context_ids == []
+
+def test_cited_article_can_name_its_explicit_cross_reference():
+    from app.core.config import settings
+    from app.services.graph_store import GraphStore
+    from app.services.context import build_context
+    from app.services.answer_builder import build_answer
+    from app.services.llm_answerer import LLMAnswerer
+    store=GraphStore(settings.GRAPH_PATH)
+    context,allowed=build_context(store,['Pasal_50'],12)
+    data={'status':'answered','primary_id':'Pasal_50','cited_ids':['Pasal_50'],'lead':'Berdasarkan UU No. 27 Tahun 2022, Pasal 50 merujuk Pasal 30.','detail':'','highlights':[]}
+    result=LLMAnswerer(store,None).compose(build_answer(store,'rujukan',store.provisions['Pasal_50'],[]),data,allowed,context)
+    assert result is not None
+    assert result.cited_ids==['Pasal_50']

@@ -90,6 +90,9 @@ class LLMAnswerer:
         if any(n not in numbers for n in re.findall(r"\d+", answer_text)):
             raise LLMError("validation", "Angka jawaban tidak sesuai konteks yang disitasi.")
         article_numbers = {str(self.store.provisions[i].number) for i in cited}
+        # A cited provision can itself explicitly refer to another article.
+        # Permit naming that reference without claiming the target text was retrieved.
+        article_numbers.update(PASAL_REF.findall(cited_context))
         if any(n not in article_numbers for n in PASAL_REF.findall(answer_text)):
             raise LLMError("validation", "Pasal jawaban tidak sesuai sitasi.")
         highlights = [h for h in data["highlights"] if h in lead][:3]
