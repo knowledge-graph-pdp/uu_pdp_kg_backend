@@ -1851,7 +1851,7 @@ d:Mention_63 a pdp:Mention ;
     pdp:occurrences 1 .
 
 d:Mention_64 a pdp:Mention ;
-    pdp:inProvision d:Pasal_13_ayat_1 ;
+    pdp:inProvision d:Pasal_13_ayat_2 ;
     pdp:mentionsConcept d:Concept_Portabilitas ;
     pdp:occurrences 1 .
 
@@ -2651,3 +2651,14 @@ d:PDP_Concept_Scheme a skos:ConceptScheme ;
 
 pdp:Mention a owl:Class .
 
+
+# Summary-derived concept links for the newly separated portability right.
+d:Mention_13_2_data a pdp:Mention ;
+    pdp:inProvision d:Pasal_13_ayat_2 ;
+    pdp:mentionsConcept d:Concept_DataPribadi ; pdp:occurrences 1 .
+d:Mention_13_2_controller a pdp:Mention ;
+    pdp:inProvision d:Pasal_13_ayat_2 ;
+    pdp:mentionsConcept d:Concept_Pengendali ; pdp:occurrences 1 .
+d:Mention_13_2_right a pdp:Mention ;
+    pdp:inProvision d:Pasal_13_ayat_2 ;
+    pdp:mentionsConcept d:Concept_Hak ; pdp:occurrences 1 .

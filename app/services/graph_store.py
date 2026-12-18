@@ -178,6 +178,19 @@ class GraphStore:
             return (0, 0, ident)
         return (int(match.group(1)), int(match.group(2) or 0), match.group(3) or "")
 
+    def validate_consistency(self) -> list[str]:
+        """Report unresolved RDF links before runtime filtering can hide them."""
+        issues: list[str] = []
+        predicates = (PDP.hasPart, PDP.isPartOf, PDP.refersTo, PDP.referredBy,
+                      PDP.inProvision, PDP.hasException) + NORM_LINKS + (PDP.sanctionedBy,)
+        for predicate in predicates:
+            for subject, target in self.graph.subject_objects(predicate):
+                if not isinstance(target, URIRef) or not str(target).startswith(str(D)):
+                    continue
+                if not any(self.graph.triples((target, RDF.type, None))):
+                    issues.append(f"{_local(subject)} {str(predicate).split('#')[-1]} -> undefined {_local(target)}")
+        return sorted(set(issues))
+
     def norms_of(self, provision: Provision) -> list[Norm]:
         return [self.norms[n] for n in provision.norm_ids]
 

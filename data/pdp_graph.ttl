@@ -551,7 +551,7 @@ d:Pasal_12_ayat_1 a pdp:Ayat ;
 d:Pasal_13 a pdp:Pasal ;
     rdfs:label "Pasal 13"@id ;
     dcterms:identifier "Pasal 13" ;
-    pdp:hasPart d:Pasal_13_ayat_1 .
+    pdp:hasPart d:Pasal_13_ayat_1, d:Pasal_13_ayat_2, d:Pasal_13_ayat_3 .
 
 d:Pasal_14 a pdp:Pasal ;
     rdfs:label "Pasal 14"@id ;
@@ -1841,7 +1841,7 @@ d:Norm_13_1 a pdp:Hak ;
     rdfs:label "Hak pada Pasal 13 ayat (1)"@id ;
     pdp:appliesTo d:SubjekDataPribadi ;
     pdp:hasException d:Pasal_15_ayat_1 ;
-    pdp:ringkasan "Hak memperoleh dan/atau menggunakan data tentang dirinya dalam bentuk yang sesuai struktur dan format lazim, serta mengirimkannya ke Pengendali lain (portabilitas)."@id .
+    pdp:ringkasan "Hak mendapatkan dan/atau menggunakan Data Pribadi tentang dirinya dari Pengendali Data Pribadi dalam struktur dan/atau format yang lazim digunakan atau dapat dibaca sistem elektronik."@id .
 
 d:Norm_36_0 a pdp:Kewajiban ;
     rdfs:label "Kewajiban pada Pasal 36"@id ;
@@ -1967,7 +1967,7 @@ d:Pasal_13_ayat_1 a pdp:Ayat ;
     pdp:grantsRight d:Norm_13_1 ;
     pdp:pasalNumber 13 ;
     pdp:referredBy d:Pasal_15_ayat_1 ;
-    pdp:ringkasan "Hak memperoleh dan/atau menggunakan data tentang dirinya dalam bentuk yang sesuai struktur dan format lazim, serta mengirimkannya ke Pengendali lain (portabilitas)."@id ;
+    pdp:ringkasan "Hak mendapatkan dan/atau menggunakan Data Pribadi tentang dirinya dari Pengendali Data Pribadi dalam struktur dan/atau format yang lazim digunakan atau dapat dibaca sistem elektronik."@id ;
     pdp:verified false .
 
 d:Pasal_20_ayat_1 a pdp:Ayat ;
@@ -2468,12 +2468,14 @@ d:Pasal_15_ayat_1 a pdp:Ayat ;
     pdp:isExceptionFor d:Norm_10_1,
         d:Norm_11_0,
         d:Norm_13_1,
+        d:Norm_13_2,
         d:Norm_8_0,
         d:Norm_9_0 ;
     pdp:pasalNumber 15 ;
     pdp:refersTo d:Pasal_10_ayat_1,
         d:Pasal_11,
         d:Pasal_13_ayat_1,
+        d:Pasal_13_ayat_2,
         d:Pasal_8,
         d:Pasal_9 ;
     pdp:ringkasan "Hak pada Pasal 8, 9, 10 ayat (1), 11, dan 13 dikecualikan untuk kepentingan pertahanan dan keamanan nasional, penegakan hukum, kepentingan umum penyelenggaraan negara, pengawasan sektor jasa keuangan, atau statistik dan penelitian ilmiah."@id ;
@@ -2535,3 +2537,25 @@ pdp:Pasal a owl:Class ;
 pdp:Huruf a owl:Class ;
     rdfs:subClassOf pdp:Provision .
 
+
+# Structure and summaries corrected against JDIH Kemkomdigi UU 27/2022, Pasal 13 and 15.
+d:Norm_13_2 a pdp:Hak ;
+    rdfs:label "Hak pada Pasal 13 ayat (2)"@id ;
+    pdp:appliesTo d:SubjekDataPribadi ;
+    pdp:hasException d:Pasal_15_ayat_1 ;
+    pdp:ringkasan "Hak menggunakan dan mengirimkan Data Pribadi tentang dirinya ke Pengendali lain sepanjang sistem dapat saling berkomunikasi secara aman sesuai prinsip Pelindungan Data Pribadi."@id .
+
+d:Pasal_13_ayat_2 a pdp:Ayat ;
+    rdfs:label "Pasal 13 ayat (2)"@id ;
+    pdp:pasalNumber 13 ;
+    pdp:grantsRight d:Norm_13_2 ;
+    pdp:referredBy d:Pasal_15_ayat_1, d:Pasal_13_ayat_3 ;
+    pdp:ringkasan "Hak menggunakan dan mengirimkan Data Pribadi tentang dirinya ke Pengendali lain sepanjang sistem dapat saling berkomunikasi secara aman sesuai prinsip Pelindungan Data Pribadi."@id ;
+    pdp:verified false .
+
+d:Pasal_13_ayat_3 a pdp:Ayat ;
+    rdfs:label "Pasal 13 ayat (3)"@id ;
+    pdp:pasalNumber 13 ;
+    pdp:refersTo d:Pasal_13_ayat_2 ;
+    pdp:ringkasan "Ketentuan lebih lanjut mengenai hak menggunakan dan mengirimkan Data Pribadi pada ayat (2) diatur dalam Peraturan Pemerintah."@id ;
+    pdp:verified false .
