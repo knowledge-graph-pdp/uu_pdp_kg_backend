@@ -1,0 +1,439 @@
+{
+  "article_count": 76,
+  "unit_counts": {
+    "pasal": 76,
+    "ayat": 122,
+    "huruf": 144,
+    "angka": 13
+  },
+  "references": [
+    {
+      "from": "Pasal_14",
+      "text": "Pasal 6",
+      "target": "Pasal_6",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_14",
+      "text": "Pasal 11",
+      "target": "Pasal_11",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_15",
+      "text": "Pasal 8",
+      "target": "Pasal_8",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_15",
+      "text": "Pasal 9",
+      "target": "Pasal_9",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_15",
+      "text": "Pasal 10 ayat (1)",
+      "target": "Pasal_10_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_15",
+      "text": "Pasal 11",
+      "target": "Pasal_11",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_15",
+      "text": "Pasal 13 ayat (1)",
+      "target": "Pasal_13_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_21",
+      "text": "Pasal 20 ayat (2) huruf a",
+      "target": "Pasal_20_ayat_2_huruf_a",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 30",
+      "target": "Pasal_30",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 32",
+      "target": "Pasal_32",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 36",
+      "target": "Pasal_36",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 42",
+      "target": "Pasal_42",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 43 ayat (1) huruf a",
+      "target": "Pasal_43_ayat_1_huruf_a",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 44 ayat (1) huruf b",
+      "target": "Pasal_44_ayat_1_huruf_b",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 45",
+      "target": "Pasal_45",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_50",
+      "text": "Pasal 46 ayat (1) huruf a",
+      "target": "Pasal_46_ayat_1_huruf_a",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 29",
+      "target": "Pasal_29",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 31",
+      "target": "Pasal_31",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 35",
+      "target": "Pasal_35",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 36",
+      "target": "Pasal_36",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 37",
+      "target": "Pasal_37",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 38",
+      "target": "Pasal_38",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_52",
+      "text": "Pasal 39",
+      "target": "Pasal_39",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 20 ayat (1)",
+      "target": "Pasal_20_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 21",
+      "target": "Pasal_21",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 24",
+      "target": "Pasal_24",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 25 ayat (2)",
+      "target": "Pasal_25_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 26 ayat (3)",
+      "target": "Pasal_26_ayat_3",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 27",
+      "target": "Pasal_27",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 28",
+      "target": "Pasal_28",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 29",
+      "target": "Pasal_29",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 30",
+      "target": "Pasal_30",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 31",
+      "target": "Pasal_31",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 32 ayat (1)",
+      "target": "Pasal_32_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 33",
+      "target": "Pasal_33",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 34 ayat (1)",
+      "target": "Pasal_34_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 35",
+      "target": "Pasal_35",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 36",
+      "target": "Pasal_36",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 37",
+      "target": "Pasal_37",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 38",
+      "target": "Pasal_38",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 39 ayat (1)",
+      "target": "Pasal_39_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 40 ayat (1)",
+      "target": "Pasal_40_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 41 ayat (1)",
+      "target": "Pasal_41_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 42 ayat (1)",
+      "target": "Pasal_42_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 43 ayat (1)",
+      "target": "Pasal_43_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 44 ayat (1)",
+      "target": "Pasal_44_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 45",
+      "target": "Pasal_45",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 46 ayat (1)",
+      "target": "Pasal_46_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 47",
+      "target": "Pasal_47",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 48 ayat (1)",
+      "target": "Pasal_48_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 49",
+      "target": "Pasal_49",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 51 ayat (1)",
+      "target": "Pasal_51_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 52",
+      "target": "Pasal_52",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 53 ayat (1)",
+      "target": "Pasal_53_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 55 ayat (2)",
+      "target": "Pasal_55_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_57",
+      "text": "Pasal 56 ayat (2)",
+      "target": "Pasal_56_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_59",
+      "text": "Pasal 58 ayat (2)",
+      "target": "Pasal_58_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_60",
+      "text": "Pasal 58 ayat (2)",
+      "target": "Pasal_58_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_67",
+      "text": "Pasal 65 ayat (1)",
+      "target": "Pasal_65_ayat_1",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_67",
+      "text": "Pasal 65 ayat (2)",
+      "target": "Pasal_65_ayat_2",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_67",
+      "text": "Pasal 65 ayat (3)",
+      "target": "Pasal_65_ayat_3",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_68",
+      "text": "Pasal 66",
+      "target": "Pasal_66",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_69",
+      "text": "Pasal 67",
+      "target": "Pasal_67",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_69",
+      "text": "Pasal 68",
+      "target": "Pasal_68",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_70",
+      "text": "Pasal 67",
+      "target": "Pasal_67",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_70",
+      "text": "Pasal 68",
+      "target": "Pasal_68",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_72",
+      "text": "Pasal 71 ayat (4)",
+      "target": "Pasal_71_ayat_4",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_73",
+      "text": "Pasal 71",
+      "target": "Pasal_71",
+      "resolved": true
+    },
+    {
+      "from": "Pasal_73",
+      "text": "Pasal 72",
+      "target": "Pasal_72",
+      "resolved": true
+    }
+  ],
+  "unresolved_references": [],
+  "source_defects": [
+    "Official HTML contains transcription artifacts such as Pasal 46(3) me ngenai and some blank cross-reference anchors; no silent legal-text corrections applied."
+  ],
+  "reference_scope": "Explicit Pasal N [ayat (N)] [huruf x] only; ranges, repeated ayat/huruf and implicit same-article references require review.",
+  "legal_verified": false,
+  "human_review_required": true,
+  "limitations": [
+    "Official HTML transcription is not an authenticated legal consolidation.",
+    "PDF embedded OCR contains missing and corrupt words; retained unchanged for audit.",
+    "Page numbers identify containing article, not exact paragraph or letter location.",
+    "List numbering reconstructed from HTML list nesting and PDF paragraph markers; manually review against page images.",
+    "Chapter headings excluded; no semantic obligations, sanctions or concepts inferred."
+  ]
+}

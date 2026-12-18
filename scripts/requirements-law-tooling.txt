@@ -1,0 +1,2 @@
+# Optional, needed only for --extract-pdf, never loaded by the web app.
+pypdf==6.4.2

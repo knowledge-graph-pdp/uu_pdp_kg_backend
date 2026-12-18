@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "path": "data/sources/uu_27_2022.pdf",
+      "url": "https://jdih.komdigi.go.id/produk_hukum/unduh/id/832/t/undangundang%2Bnomor%2B27%2Btahun%2B2022",
+      "sha256": "ed952dea04b87d14ecf037f9f324a65d50b396ddd34fc28ddf9ff014391971f6",
+      "retrieved_at": "2026-12-18",
+      "role": "pdf_page_evidence"
+    },
+    {
+      "path": "data/sources/uu_27_2022.official.html",
+      "url": "https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/crc32/",
+      "sha256": "6de64088484d056936155b2b288eaf3a93bc532caa8c40d0aa7da649a590b45e",
+      "retrieved_at": "2026-12-18",
+      "role": "official_html_text"
+    }
+  ],
+  "pdf_extraction": {
+    "path": "data/sources/uu_27_2022.pdf_pages.json",
+    "sha256": "a221d6d2404c1701ea69cc69ab31541410e1948df7339d600754e57a040a9b2d",
+    "extractor": "pypdf==6.4.2",
+    "mode": "plain"
+  }
+}
