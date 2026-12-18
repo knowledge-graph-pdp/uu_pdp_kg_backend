@@ -153,8 +153,8 @@ def build_answer(
     legal_basis = [LegalBasis(label=_basis_label(primary), kind="pasal")]
     for item in others[:2]:
         legal_basis.append(LegalBasis(label=_basis_label(item), kind="pasal"))
-    for sanction in store.sanctions_for(primary)[:1]:
-        legal_basis.append(LegalBasis(label=f"Sanksi: {sanction.label}", kind="sanksi"))
+    for sanction_provision in store.sanctions_for(primary)[:1]:
+        legal_basis.append(LegalBasis(label=f"Sanksi: {sanction_provision.label}", kind="sanksi"))
     graph = _graph(store, primary)
     cited = list(dict.fromkeys([primary.id] + [p.id for p in others[:2]] +
                               [p.id for p in store.sanctions_for(primary)[:1]]))

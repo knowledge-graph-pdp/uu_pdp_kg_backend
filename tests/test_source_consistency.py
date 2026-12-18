@@ -55,3 +55,10 @@ def test_answer_evidence_is_explicitly_graph_only_for_legacy_graph():
     assert response.source_evidence[0].verified is False
     assert response.source_evidence[0].source_text is None
     assert response.verification_status == 'graph_only'
+
+
+def test_non_sanction_question_still_includes_consequence_in_detail():
+    from app.services.answer_builder import build_answer
+    store = GraphStore(DATA / 'pdp_graph.ttl')
+    response = build_answer(store, 'Apa kewajiban menjaga kerahasiaan?', store.provisions['Pasal_36'], [])
+    assert 'Konsekuensi:' in response.answer.detail
